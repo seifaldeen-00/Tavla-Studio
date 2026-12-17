@@ -14,6 +14,7 @@ void gameReset(GameState *game)
     game->board[18] = -5;
     game->side = PLAYER_WHITE;
     game->phase = GAME_ROLL;
+    game->opening_roll = true;
 }
 
 void gameSnapshot(const GameState *game, GameSnapshot *snapshot)
@@ -28,9 +29,17 @@ void gameRestore(GameState *game, const GameSnapshot *snapshot)
 
 bool gameValidate(const GameState *game)
 {
+    if (!game || game->side < PLAYER_WHITE || game->side > PLAYER_BLACK)
+        return false;
     for (int side = 0; side < 2; ++side) {
+        if (game->bar[side] < 0 || game->bar[side] > CHECKERS_PER_PLAYER ||
+            game->borne_off[side] < 0 || game->borne_off[side] > CHECKERS_PER_PLAYER)
+            return false;
         int total = game->bar[side] + game->borne_off[side];
         for (int i = 0; i < BOARD_POINTS; ++i) {
+            if (game->board[i] < -CHECKERS_PER_PLAYER ||
+                game->board[i] > CHECKERS_PER_PLAYER)
+                return false;
             if ((side == 0 && game->board[i] > 0) ||
                 (side == 1 && game->board[i] < 0))
                 total += (side == 0) ? game->board[i] : -game->board[i];
@@ -43,6 +52,8 @@ bool gameValidate(const GameState *game)
 
 int gameCalculatePips(const GameState *game, Player player)
 {
+    if (!game || (player != PLAYER_WHITE && player != PLAYER_BLACK))
+        return 0;
     int pip = 0;
     if (player == PLAYER_WHITE) {
         for (int i = 0; i < BOARD_POINTS; ++i)
@@ -58,5 +69,7 @@ int gameCalculatePips(const GameState *game, Player player)
 
 bool gameIsWinner(const GameState *game, Player player)
 {
+    if (!game || (player != PLAYER_WHITE && player != PLAYER_BLACK))
+        return false;
     return game->borne_off[player] == CHECKERS_PER_PLAYER;
 }

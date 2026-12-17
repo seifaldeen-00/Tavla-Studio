@@ -1,15 +1,16 @@
-GCC=C:/WinLibs/mingw64/bin/gcc.exe
-RAYLIB=C:/raylib/raylib-5.5_win64_mingw-w64
+GCC ?= C:/WinLibs/mingw64/bin/gcc.exe
+RAYLIB ?= C:/raylib/raylib-5.5_win64_mingw-w64
 CFLAGS=-std=c11 -Wall -Wextra -Wpedantic -I$(RAYLIB)/include -Isrc
 LIBS=-L$(RAYLIB)/lib -lraylib -lopengl32 -lgdi32 -lwinmm
 
 all: tavla.exe
 
-tavla.exe: src/main.c src/game.c src/rules.c src/themes.c
-	$(GCC) $(CFLAGS) src/main.c src/game.c src/rules.c src/themes.c $(LIBS) -o $@
+tavla.exe: src/main.c src/game.c src/rules.c src/themes.c src/board_layout.c
+	$(GCC) $(CFLAGS) src/main.c src/game.c src/rules.c src/themes.c src/board_layout.c $(LIBS) -o $@
+	cmd /c if not exist raylib.dll copy /Y "$(RAYLIB)/lib/raylib.dll" raylib.dll
 
-tests.exe: src/tests.c src/game.c src/rules.c
-	$(GCC) $(CFLAGS) src/tests.c src/game.c src/rules.c $(LIBS) -o $@
+tests.exe: src/tests.c src/game.c src/rules.c src/board_layout.c
+	$(GCC) $(CFLAGS) src/tests.c src/game.c src/rules.c src/board_layout.c -o $@
 
 test: tests.exe
 	./tests.exe

@@ -19,6 +19,7 @@ typedef struct {
     bool die_used[4];
     GamePhase phase;
     int turn_moves;
+    bool opening_roll;
 } GameState;
 
 typedef struct {
@@ -39,6 +40,7 @@ typedef struct {
     bool die_used[4];
     GamePhase phase;
     int turn_moves;
+    bool opening_roll;
 } GameSnapshot;
 
 void gameReset(GameState *game);
