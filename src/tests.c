@@ -1,4 +1,5 @@
 #include "board_layout.h"
+#include "computer.h"
 #include "game.h"
 #include "rules.h"
 #include <stdio.h>
@@ -27,6 +28,31 @@ static bool hasMove(const Move *moves, int count, int origin, int destination, i
             moves[i].die == die)
             return true;
     return false;
+}
+
+typedef struct {
+    uint32_t values[4];
+    int count;
+    int next;
+} TestRandom;
+
+static uint32_t scriptedRandom(void *context)
+{
+    TestRandom *random = (TestRandom *)context;
+    if (random->next >= random->count) return 0;
+    return random->values[random->next++];
+}
+
+static bool turnMatches(const Turn *turn, const Move *expected, int expected_count)
+{
+    if (turn->count != expected_count) return false;
+    for (int i = 0; i < expected_count; ++i) {
+        if (turn->moves[i].origin != expected[i].origin ||
+            turn->moves[i].destination != expected[i].destination ||
+            turn->moves[i].die != expected[i].die)
+            return false;
+    }
+    return true;
 }
 
 static void testBoardLayout(void)
@@ -152,6 +178,219 @@ static void testOpeningAndTurns(void)
     game.dice[1] = 3;
     CHECK(rulesGenerateMoves(&game, moves, 96) == 0,
           "fully blocked bar entries generate a forced pass");
+}
+
+static void testCompleteTurnsAndComputer(void)
+{
+    GameState game;
+    gameReset(&game);
+    game.opening_roll = false;
+    game.phase = GAME_MOVE;
+    game.dice_count = 2;
+    game.dice[0] = 3;
+    game.dice[1] = 1;
+
+    static Turn turns[4096];
+    size_t turn_count = 0;
+    RulesTurnStatus generated =
+        rulesGenerateTurns(&game, turns, sizeof(turns) / sizeof(turns[0]), &turn_count);
+    CHECK(generated == RULES_TURNS_READY, "complete turn generator succeeds on opening 3-1");
+    CHECK(turn_count > 0, "complete turn generator returns candidate sequences");
+
+    Move preferred[] = {
+        {7, 4, 3, 0, false},
+        {5, 4, 1, 1, false}
+    };
+    bool found_preferred = false;
+    for (size_t i = 0; i < turn_count; ++i) {
+        CHECK(turns[i].count == 2, "3-1 sequence uses both available dice");
+        if (turnMatches(&turns[i], preferred, 2)) found_preferred = true;
+        GameState simulated = game;
+        bool legal = true;
+        for (int move = 0; move < turns[i].count; ++move)
+            if (!rulesApplyMove(&simulated, &turns[i].moves[move])) legal = false;
+        CHECK(legal && gameValidate(&simulated),
+              "complete generated sequence is legal when replayed");
+    }
+    CHECK(found_preferred, "generator includes 8-to-5 then 6-to-5");
+    CHECK(gameCalculatePips(&game, PLAYER_WHITE) == 167,
+          "turn generation leaves the input position unchanged");
+
+    Turn preferred_turn = {
+        {{7,4,3,0,false}, {5,4,1,1,false}, {0,0,0,0,false}, {0,0,0,0,false}},
+        2
+    };
+    Turn alternative_turn = {
+        {{12,9,3,0,false}, {5,4,1,1,false}, {0,0,0,0,false}, {0,0,0,0,false}},
+        2
+    };
+    ComputerScore preferred_score;
+    ComputerScore alternative_score;
+    GameState preferred_end;
+    GameState alternative_end;
+    CHECK(computerEvaluateTurn(&game, &preferred_turn, &preferred_score,
+                               &preferred_end) == COMPUTER_CHOICE_OK,
+          "evaluate the protected-point 3-1 line");
+    CHECK(computerEvaluateTurn(&game, &alternative_turn, &alternative_score,
+                               &alternative_end) == COMPUTER_CHOICE_OK,
+          "evaluate the two-blot 3-1 line");
+    CHECK(preferred_score.pips_advanced == 4 &&
+          preferred_score.new_protected_points == 1 &&
+          preferred_score.new_adjacent_pairs == 1 &&
+          preferred_score.total == 22,
+          "protected-point line scores +22 by feature breakdown");
+    CHECK(alternative_score.pips_advanced == 4 &&
+          alternative_score.new_blots == 2 &&
+          alternative_score.total == -12,
+          "two-blot line scores -12 by feature breakdown");
+    CHECK(gameCalculatePips(&preferred_end, PLAYER_WHITE) == 163 &&
+          gameCalculatePips(&alternative_end, PLAYER_WHITE) == 163,
+          "both worked lines end at 163 White pips");
+
+    Turn selected;
+    ComputerScore selected_score;
+    CHECK(computerChooseMediumTurn(&game, turns, turn_count, &selected,
+                                   &selected_score) == COMPUTER_CHOICE_OK,
+          "Medium chooses among complete legal turns");
+    GameState selected_end;
+    ComputerScore check_selected_score;
+    CHECK(computerEvaluateTurn(&game, &selected, &check_selected_score,
+                               &selected_end) == COMPUTER_CHOICE_OK,
+          "Medium's selected sequence replays legally");
+    CHECK(selected_score.total == 22 &&
+          memcmp(selected_end.board, preferred_end.board,
+                 sizeof(selected_end.board)) == 0,
+          "Medium selects the 22-point protected final position");
+
+    TestRandom random = {{UINT32_MAX, 0, 0, 0}, 2, 0};
+    Turn easy;
+    CHECK(computerChooseEasyTurn(turns, turn_count, scriptedRandom, &random,
+                                 &easy) == COMPUTER_CHOICE_OK,
+          "Easy chooser uses an injectable random source");
+    CHECK(random.next == 2, "Easy chooser rejects biased out-of-range samples");
+    bool selected_is_legal = false;
+    for (size_t i = 0; i < turn_count; ++i)
+        if (turnMatches(&easy, turns[i].moves, turns[i].count))
+            selected_is_legal = true;
+    CHECK(selected_is_legal, "Easy selection is one of the generated full turns");
+
+    size_t too_small_count = 99;
+    CHECK(rulesGenerateTurns(&game, turns, 1, &too_small_count) ==
+          RULES_TURNS_CAPACITY_EXCEEDED && too_small_count == 0,
+          "turn-list capacity failure is explicit and never treated as a pass");
+
+    clearGame(&game);
+    game.bar[PLAYER_WHITE] = 15;
+    game.borne_off[PLAYER_BLACK] = 11;
+    game.board[23] = -2;
+    game.board[21] = -2;
+    game.dice_count = 2;
+    game.dice[0] = 1;
+    game.dice[1] = 3;
+    turn_count = 99;
+    CHECK(rulesGenerateTurns(&game, turns, 4096, &turn_count) ==
+          RULES_TURNS_NO_MOVES && turn_count == 0,
+          "no legal move is distinguished as a forced pass");
+    CHECK(computerChooseEasyTurn(turns, 0, scriptedRandom, &random, &easy) ==
+          COMPUTER_CHOICE_NO_TURNS,
+          "Easy handles an explicitly blocked turn without selecting a move");
+
+    gameReset(&game);
+    game.opening_roll = false;
+    game.phase = GAME_MOVE;
+    game.dice_count = 1;
+    game.dice[0] = 3;
+    game.die_used[0] = true;
+    turn_count = 99;
+    CHECK(rulesGenerateTurns(&game, turns, 4096, &turn_count) ==
+          RULES_TURNS_COMPLETE && turn_count == 0,
+          "an already-completed turn is not mistaken for a forced pass");
+}
+
+static void testCombinedCheckerDice(void)
+{
+    GameState game;
+    clearGame(&game);
+    game.borne_off[PLAYER_WHITE] = 14;
+    game.board[7] = 1;
+    game.borne_off[PLAYER_BLACK] = 15;
+    game.dice_count = 2;
+    game.dice[0] = 3;
+    game.dice[1] = 2;
+
+    Turn turns[16];
+    size_t turn_count = 0;
+    RulesTurnStatus generated =
+        rulesGenerateTurns(&game, turns, 16, &turn_count);
+    bool found_combined = false;
+    for (size_t i = 0; i < turn_count; ++i) {
+        if (turns[i].count == 2 &&
+            turns[i].moves[0].origin == 7 &&
+            turns[i].moves[1].origin == turns[i].moves[0].destination &&
+            turns[i].moves[1].destination == 2 &&
+            turns[i].moves[0].die + turns[i].moves[1].die == 5) {
+            GameState moved = game;
+            bool applied = rulesApplyMove(&moved, &turns[i].moves[0]) &&
+                rulesApplyMove(&moved, &turns[i].moves[1]);
+            found_combined = applied && moved.board[2] == 1;
+        }
+    }
+    CHECK(generated == RULES_TURNS_READY && found_combined,
+          "a checker can use 3 and 2 in sequence to move five points");
+
+    game.borne_off[PLAYER_BLACK] = 11;
+    game.board[4] = -2;
+    game.board[5] = -2;
+    turn_count = 0;
+    CHECK(rulesGenerateTurns(&game, turns, 16, &turn_count) ==
+          RULES_TURNS_NO_MOVES && turn_count == 0,
+          "a combined move is unavailable when both intermediate points are blocked");
+}
+
+static void testHardDifficulty(void)
+{
+    static Turn turns[4096];
+    bool hardAvoidsRisk = false;
+    for (int die_one = 1; die_one <= 6 && !hardAvoidsRisk; ++die_one) {
+        for (int die_two = die_one; die_two <= 6 && !hardAvoidsRisk; ++die_two) {
+            GameState game;
+            gameReset(&game);
+            game.opening_roll = false;
+            game.phase = GAME_MOVE;
+            game.dice_count = die_one == die_two ? 4 : 2;
+            for (int i = 0; i < game.dice_count; ++i)
+                game.dice[i] = i % 2 == 0 ? die_one : die_two;
+
+            size_t turn_count = 0;
+            if (rulesGenerateTurns(&game, turns, 4096, &turn_count) !=
+                RULES_TURNS_READY)
+                continue;
+
+            Turn medium;
+            ComputerScore medium_score;
+            if (computerChooseMediumTurn(&game, turns, turn_count, &medium,
+                                         &medium_score) != COMPUTER_CHOICE_OK)
+                continue;
+
+            Turn measured_medium;
+            ComputerScore medium_risk;
+            if (computerChooseHardTurn(&game, &medium, 1, &measured_medium,
+                                       &medium_risk) != COMPUTER_CHOICE_OK)
+                continue;
+
+            Turn hard;
+            ComputerScore hard_score;
+            if (computerChooseHardTurn(&game, turns, turn_count, &hard,
+                                       &hard_score) != COMPUTER_CHOICE_OK)
+                continue;
+            hardAvoidsRisk =
+                hard_score.expected_blots_hit_per_100_rolls <
+                    medium_risk.expected_blots_hit_per_100_rolls &&
+                !turnMatches(&hard, medium.moves, medium.count);
+        }
+    }
+    CHECK(hardAvoidsRisk,
+          "Hard can choose a safer legal turn than Medium's positional choice");
 }
 
 static void testHitsAndBearingOff(void)
@@ -284,6 +523,9 @@ int main(void)
 {
     testBoardLayout();
     testOpeningAndTurns();
+    testCompleteTurnsAndComputer();
+    testCombinedCheckerDice();
+    testHardDifficulty();
     testHitsAndBearingOff();
     testBlackAndDoubles();
     testOpeningRollCombinations();

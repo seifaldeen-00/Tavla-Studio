@@ -84,6 +84,14 @@ static int generateCandidates(const GameState *game, Move *moves, int capacity)
     for (int die_index = 0; die_index < game->dice_count; ++die_index) {
         if (game->die_used[die_index]) continue;
         int die = game->dice[die_index];
+        bool interchangeable_die = false;
+        for (int earlier = 0; earlier < die_index; ++earlier) {
+            if (!game->die_used[earlier] && game->dice[earlier] == die) {
+                interchangeable_die = true;
+                break;
+            }
+        }
+        if (interchangeable_die) continue;
         if (game->bar[game->side] > 0) {
             int destination = game->side == PLAYER_WHITE ? 24 - die : die - 1;
             Move move = {-1, destination, die, die_index, false};
@@ -154,6 +162,31 @@ static int bestRemainingMoves(const GameState *game)
     return best;
 }
 
+static bool higherDieRequired(const GameState *game, const Move *candidates,
+                              int candidate_count, int best)
+{
+    int remaining_count = 0;
+    int first_die = 0;
+    int second_die = 0;
+    for (int i = 0; i < game->dice_count; ++i) {
+        if (game->die_used[i]) continue;
+        if (remaining_count == 0) first_die = game->dice[i];
+        else if (remaining_count == 1) second_die = game->dice[i];
+        ++remaining_count;
+    }
+    if (best != 1 || remaining_count != 2 || first_die == second_die)
+        return false;
+
+    int high = first_die > second_die ? first_die : second_die;
+    bool high_playable = false;
+    bool low_playable = false;
+    for (int i = 0; i < candidate_count; ++i) {
+        if (candidates[i].die == high) high_playable = true;
+        else low_playable = true;
+    }
+    return high_playable && low_playable;
+}
+
 int rulesGenerateMoves(const GameState *game, Move *moves, int capacity)
 {
     if (!game || !moves || capacity <= 0 || game->phase != GAME_MOVE)
@@ -164,33 +197,18 @@ int rulesGenerateMoves(const GameState *game, Move *moves, int capacity)
     if (count == 0) return 0;
 
     int best = bestRemainingMoves(game);
-    bool enforceHigherDie = false;
-    int remainingCount = 0;
-    int firstDie = 0;
-    int secondDie = 0;
-    for (int i = 0; i < game->dice_count; ++i) {
-        if (game->die_used[i]) continue;
-        if (remainingCount == 0) firstDie = game->dice[i];
-        else if (remainingCount == 1) secondDie = game->dice[i];
-        ++remainingCount;
-    }
-    if (best == 1 && remainingCount == 2 && firstDie != secondDie)
-        enforceHigherDie = true;
-    if (enforceHigherDie) {
-        bool highPlayable = false;
-        bool lowPlayable = false;
-        int high = firstDie > secondDie ? firstDie : secondDie;
-        for (int i = 0; i < count; ++i) {
-            if (candidates[i].die == high) highPlayable = true;
-            else lowPlayable = true;
+    bool enforce_higher_die = higherDieRequired(game, candidates, count, best);
+    int high_die = 0;
+    if (enforce_higher_die) {
+        for (int i = 0; i < game->dice_count; ++i) {
+            if (game->die_used[i]) continue;
+            if (game->dice[i] > high_die) high_die = game->dice[i];
         }
-        enforceHigherDie = highPlayable && lowPlayable;
     }
 
     int result = 0;
     for (int i = 0; i < count; ++i) {
-        if (enforceHigherDie && candidates[i].die !=
-            (firstDie > secondDie ? firstDie : secondDie))
+        if (enforce_higher_die && candidates[i].die != high_die)
             continue;
 
         GameState next = *game;
@@ -210,6 +228,84 @@ int rulesGenerateMoves(const GameState *game, Move *moves, int capacity)
             moves[result++] = candidates[i];
     }
     return result;
+}
+
+typedef struct {
+    Turn *turns;
+    size_t capacity;
+    size_t count;
+    int target_uses;
+    bool overflow;
+} TurnCollector;
+
+static void collectMaximumTurns(const GameState *game, Turn *path,
+                                TurnCollector *collector)
+{
+    if (collector->overflow)
+        return;
+    if (path->count == collector->target_uses) {
+        if (collector->count == collector->capacity) {
+            collector->overflow = true;
+            return;
+        }
+        collector->turns[collector->count++] = *path;
+        return;
+    }
+    if (game->phase == GAME_OVER)
+        return;
+
+    int remaining_best = bestRemainingMoves(game);
+    Move candidates[96];
+    int candidate_count = generateCandidates(game, candidates, 96);
+    bool enforce_higher = path->count == 0 &&
+        higherDieRequired(game, candidates, candidate_count, remaining_best);
+    int high_die = 0;
+    if (enforce_higher) {
+        for (int i = 0; i < game->dice_count; ++i) {
+            if (!game->die_used[i] && game->dice[i] > high_die)
+                high_die = game->dice[i];
+        }
+    }
+
+    for (int i = 0; i < candidate_count && !collector->overflow; ++i) {
+        if (enforce_higher && candidates[i].die != high_die)
+            continue;
+
+        GameState next = *game;
+        if (!rulesApplyMove(&next, &candidates[i]))
+            continue;
+        if (1 + bestRemainingMoves(&next) != remaining_best)
+            continue;
+
+        path->moves[path->count++] = candidates[i];
+        collectMaximumTurns(&next, path, collector);
+        --path->count;
+    }
+}
+
+RulesTurnStatus rulesGenerateTurns(const GameState *game, Turn *turns,
+                                   size_t capacity, size_t *turn_count)
+{
+    if (turn_count) *turn_count = 0;
+    if (!game || !turns || capacity == 0 || !turn_count ||
+        !gameValidate(game) || game->phase != GAME_MOVE ||
+        game->dice_count < 1 || game->dice_count > 4)
+        return RULES_TURNS_INVALID_INPUT;
+    if (rulesAllDiceUsed(game))
+        return RULES_TURNS_COMPLETE;
+
+    int maximum_uses = bestRemainingMoves(game);
+    if (maximum_uses == 0)
+        return RULES_TURNS_NO_MOVES;
+
+    Turn path = {0};
+    TurnCollector collector = {turns, capacity, 0, maximum_uses, false};
+    collectMaximumTurns(game, &path, &collector);
+    if (collector.overflow)
+        return RULES_TURNS_CAPACITY_EXCEEDED;
+
+    *turn_count = collector.count;
+    return collector.count > 0 ? RULES_TURNS_READY : RULES_TURNS_NO_MOVES;
 }
 
 bool rulesAllDiceUsed(const GameState *game)
