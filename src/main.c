@@ -7,6 +7,40 @@
 #include <stdio.h>
 #include <string.h>
 
+#ifndef __EMSCRIPTEN__
+#include <errno.h>
+#include <stdlib.h>
+#ifdef _WIN32
+#include <direct.h>
+#endif
+#endif
+
+#ifdef __EMSCRIPTEN__
+#include <emscripten.h>
+
+EM_JS(int, browserSaveThemePreference, (int id), {
+    try {
+        localStorage.setItem("tavla.theme.v1", String(id));
+        return 1;
+    } catch (error) {
+        console.error("Could not save Tavla Studio theme preference.", error);
+        return 0;
+    }
+})
+
+EM_JS(int, browserLoadThemePreference, (void), {
+    try {
+        const value = localStorage.getItem("tavla.theme.v1");
+        if (value === null) return -1;
+        const id = Number(value);
+        return Number.isInteger(id) && id >= 0 && id <= 4 ? id : -1;
+    } catch (error) {
+        console.error("Could not load Tavla Studio theme preference.", error);
+        return -1;
+    }
+})
+#endif
+
 #define SCREEN_WIDTH 1280
 #define SCREEN_HEIGHT 720
 #define BOARD_X 218
@@ -66,6 +100,9 @@ static Vector2 mouse_position;
 static bool click_available;
 static bool debug_overlay;
 static bool game_started;
+#ifdef __EMSCRIPTEN__
+static bool web_paused;
+#endif
 
 static uint32_t aiRandom(void *context)
 {
@@ -209,28 +246,137 @@ static void formatMoveDescription(const Move *move, char *text, size_t size)
     snprintf(text, size, "%s to %s using %d", from, to, move->die);
 }
 
+#ifndef __EMSCRIPTEN__
+static bool getSettingsPath(char *path, size_t size)
+{
+#ifdef _WIN32
+    const char *app_data = getenv("APPDATA");
+    if (!app_data || app_data[0] == '\0')
+        return false;
+
+    char directory[1024];
+    int directory_length = snprintf(directory, sizeof(directory),
+                                    "%s\\Tavla Studio", app_data);
+    if (directory_length < 0 || (size_t)directory_length >= sizeof(directory))
+        return false;
+    if (_mkdir(directory) != 0 && errno != EEXIST)
+        return false;
+
+    int path_length = snprintf(path, size, "%s\\settings.dat", directory);
+    return path_length >= 0 && (size_t)path_length < size;
+#else
+    int path_length = snprintf(path, size, "settings.dat");
+    return path_length >= 0 && (size_t)path_length < size;
+#endif
+}
+#endif
+
 static bool saveThemePreference(ThemeId id)
 {
-    FILE *file = fopen("settings.dat", "w");
-    if (!file) return false;
+#ifdef __EMSCRIPTEN__
+    return browserSaveThemePreference((int)id) != 0;
+#else
+    char path[1024];
+    if (!getSettingsPath(path, sizeof(path))) {
+        TraceLog(LOG_WARNING, "SETTINGS: Could not resolve a writable user settings path.");
+        return false;
+    }
+    FILE *file = fopen(path, "w");
+    if (!file) {
+        TraceLog(LOG_WARNING, "SETTINGS: Could not open %s for writing.", path);
+        return false;
+    }
     int written = fprintf(file, "1 %d\n", (int)id);
     int closed = fclose(file);
+    if (written < 0 || closed != 0)
+        TraceLog(LOG_WARNING, "SETTINGS: Could not finish writing %s.", path);
     return written >= 0 && closed == 0;
+#endif
 }
 
 static ThemeId loadThemePreference(void)
 {
+#ifdef __EMSCRIPTEN__
+    int id = browserLoadThemePreference();
+    if (id < THEME_ROYAL_WALNUT || id > THEME_SCANDINAVIAN)
+        return THEME_ROYAL_WALNUT;
+    return (ThemeId)id;
+#else
+    char path[1024];
+    if (!getSettingsPath(path, sizeof(path))) {
+        TraceLog(LOG_WARNING, "SETTINGS: Could not resolve a user settings path.");
+        return THEME_ROYAL_WALNUT;
+    }
     int version;
     int id;
-    FILE *file = fopen("settings.dat", "r");
-    if (!file) return THEME_ROYAL_WALNUT;
+    FILE *file = fopen(path, "r");
+    bool legacy_preference = false;
+    if (!file && errno == ENOENT) {
+        file = fopen("settings.dat", "r");
+        legacy_preference = file != NULL;
+    }
+    if (!file) {
+        if (errno != ENOENT)
+            TraceLog(LOG_WARNING, "SETTINGS: Could not read saved theme preference.");
+        return THEME_ROYAL_WALNUT;
+    }
     int parsed = fscanf(file, "%d %d", &version, &id);
     fclose(file);
     if (parsed != 2 || version != 1 || id < THEME_ROYAL_WALNUT ||
         id > THEME_SCANDINAVIAN)
         return THEME_ROYAL_WALNUT;
+    if (legacy_preference && !saveThemePreference((ThemeId)id))
+        TraceLog(LOG_WARNING, "SETTINGS: Could not migrate the saved theme to the user profile.");
     return (ThemeId)id;
+#endif
 }
+
+#ifdef __EMSCRIPTEN__
+EMSCRIPTEN_KEEPALIVE int tavlaWebSetTheme(int id)
+{
+    if (id < THEME_ROYAL_WALNUT || id > THEME_SCANDINAVIAN)
+        return -1;
+
+    theme_id = (ThemeId)id;
+    applied_theme = theme_id;
+    preview_theme = theme_id;
+    return saveThemePreference(theme_id) ? 0 : 1;
+}
+
+EMSCRIPTEN_KEEPALIVE int tavlaWebStartGame(int mode, int side, int selected_difficulty)
+{
+    if ((mode != MODE_LOCAL && mode != MODE_HUMAN_VS_AI) ||
+        (side != PLAYER_WHITE && side != PLAYER_BLACK) ||
+        selected_difficulty < AI_EASY || selected_difficulty > AI_HARD)
+        return -1;
+
+    game_mode = (GameMode)mode;
+    difficulty = (AIDifficulty)selected_difficulty;
+    human_side = (Player)side;
+    ai_side = human_side == PLAYER_WHITE ? PLAYER_BLACK : PLAYER_WHITE;
+    gameReset(&game);
+    undo_available = false;
+    setSelectedOrigin(-2);
+    ai_state = AI_IDLE;
+    ai_timer = 0.4f;
+    ai_turn_count = 0;
+    ai_move_index = 0;
+    ai_has_score = false;
+    game_started = true;
+    web_paused = false;
+    snprintf(message, sizeof(message), "Opening roll: each side rolls one die.");
+    screen = SCREEN_GAME;
+    return 0;
+}
+
+EMSCRIPTEN_KEEPALIVE int tavlaWebSetPaused(int paused)
+{
+    if (paused != 0 && paused != 1)
+        return -1;
+    web_paused = paused != 0;
+    return 0;
+}
+#endif
 
 static void applyMove(const Move *move)
 {
@@ -1338,11 +1484,121 @@ static void drawSettings(void)
     }
 }
 
+static void updateAndDrawFrame(void)
+{
+    mouse_position = GetMousePosition();
+    click_available = IsMouseButtonPressed(MOUSE_LEFT_BUTTON);
+    if (IsKeyPressed(KEY_F3))
+        debug_overlay = !debug_overlay;
+#ifdef __EMSCRIPTEN__
+    if (!web_paused && screen == SCREEN_GAME && IsKeyPressed(KEY_ESCAPE))
+#else
+    if (screen == SCREEN_GAME && IsKeyPressed(KEY_ESCAPE))
+#endif
+        setSelectedOrigin(-2);
+#ifdef __EMSCRIPTEN__
+    if (!web_paused && screen == SCREEN_GAME)
+#else
+    if (screen == SCREEN_GAME)
+#endif
+        handleGameInput();
+#ifdef __EMSCRIPTEN__
+    if (!web_paused)
+#endif
+        computerUpdate(GetFrameTime());
+
+    BeginTextureMode(logical_canvas);
+    if (screen == SCREEN_WELCOME) {
+        float elapsed = (float)(GetTime() - welcome_start);
+        const Theme *theme = themesGet(theme_id);
+        DrawRectangle(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, theme->background);
+        float alpha = elapsed < 0.8f ? 1.0f - elapsed / 0.8f : 0.0f;
+        DrawRectangle(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT,
+                      Fade(theme->background, alpha * 0.35f));
+        DrawText("TAVLA STUDIO", 450, 280, 44, theme->field);
+        DrawText("Play. Learn. Analyze.", 520, 340, 24, theme->accent);
+        if (elapsed > 1.8f || IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_ESCAPE))
+            screen = SCREEN_MENU;
+    } else if (screen == SCREEN_MENU) {
+        drawBoard();
+        drawLeftPanel();
+        drawMenu();
+    } else if (screen == SCREEN_SETUP) {
+        drawSetup();
+    } else if (screen == SCREEN_GAME) {
+        drawBoard();
+        drawLeftPanel();
+        drawSidePanels();
+    } else if (screen == SCREEN_SETTINGS) {
+        drawSettings();
+    } else if (screen == SCREEN_LEARN) {
+        drawLearnScreen();
+    } else if (screen == SCREEN_ABOUT) {
+        drawAboutScreen();
+    } else if (screen == SCREEN_RESULTS) {
+        const Theme *theme = themesGet(theme_id);
+        DrawRectangle(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, theme->background);
+        DrawText("GAME COMPLETE", 440, 220, 42, theme->accent);
+        DrawText(message, 450, 300, 24, theme->field);
+        drawButton((Rectangle){430,390,190,52}, "Rematch", true);
+        drawButton((Rectangle){660,390,190,52}, "Main Menu", true);
+        if (button((Rectangle){430,390,190,52}, "Rematch", true)) {
+            gameReset(&game);
+            undo_available = false;
+            game_started = true;
+            ai_state = AI_IDLE;
+            ai_timer = 0.4f;
+            ai_has_score = false;
+            screen = SCREEN_GAME;
+            snprintf(message, sizeof(message), "Opening roll.");
+        }
+        if (button((Rectangle){660,390,190,52}, "Main Menu", true))
+            screen = SCREEN_MENU;
+    }
+#ifdef __EMSCRIPTEN__
+    if (web_paused) {
+        const Theme *theme = themesGet(theme_id);
+        DrawRectangle(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, Fade(BLACK, 0.56f));
+        DrawText("PAUSED", 535, 320, 38, theme->field);
+    }
+#endif
+    EndTextureMode();
+
+    float scale_x = (float)GetScreenWidth() / SCREEN_WIDTH;
+    float scale_y = (float)GetScreenHeight() / SCREEN_HEIGHT;
+    float scale = scale_x < scale_y ? scale_x : scale_y;
+    Rectangle destination = {
+        ((float)GetScreenWidth() - SCREEN_WIDTH * scale) / 2.0f,
+        ((float)GetScreenHeight() - SCREEN_HEIGHT * scale) / 2.0f,
+        SCREEN_WIDTH * scale,
+        SCREEN_HEIGHT * scale
+    };
+    Rectangle source = {0, 0, SCREEN_WIDTH, -SCREEN_HEIGHT};
+
+    BeginDrawing();
+    ClearBackground(BLACK);
+    DrawTexturePro(logical_canvas.texture, source, destination,
+                   (Vector2){0, 0}, 0, WHITE);
+    EndDrawing();
+}
+
+#ifndef __EMSCRIPTEN__
+static void cleanupApp(void)
+{
+    UnloadRenderTexture(logical_canvas);
+    CloseWindow();
+}
+#endif
+
 int main(void)
 {
+#ifndef __EMSCRIPTEN__
     SetConfigFlags(FLAG_WINDOW_RESIZABLE);
+#endif
     InitWindow(SCREEN_WIDTH, SCREEN_HEIGHT, "Tavla Studio");
+#ifndef __EMSCRIPTEN__
     SetWindowMinSize(960, 540);
+#endif
     SetTargetFPS(60);
     SetRandomSeed((unsigned)GetTime());
     ai_random_state = (uint32_t)(GetTime() * 1000000.0) ^ UINT32_C(0xa511e9b3);
@@ -1356,85 +1612,13 @@ int main(void)
     welcome_start = GetTime();
     gameReset(&game);
 
+#ifdef __EMSCRIPTEN__
+    emscripten_set_main_loop(updateAndDrawFrame, 0, 1);
+#else
     while (!WindowShouldClose()) {
-        mouse_position = GetMousePosition();
-        click_available = IsMouseButtonPressed(MOUSE_LEFT_BUTTON);
-        if (IsKeyPressed(KEY_F3))
-            debug_overlay = !debug_overlay;
-        if (screen == SCREEN_GAME && IsKeyPressed(KEY_ESCAPE))
-            setSelectedOrigin(-2);
-        if (screen == SCREEN_GAME)
-            handleGameInput();
-        computerUpdate(GetFrameTime());
-
-        BeginTextureMode(logical_canvas);
-        if (screen == SCREEN_WELCOME) {
-            float elapsed = (float)(GetTime() - welcome_start);
-            const Theme *theme = themesGet(theme_id);
-            DrawRectangle(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, theme->background);
-            float alpha = elapsed < 0.8f ? 1.0f - elapsed / 0.8f : 0.0f;
-            DrawRectangle(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT,
-                          Fade(theme->background, alpha * 0.35f));
-            DrawText("TAVLA STUDIO", 450, 280, 44, theme->field);
-            DrawText("Play. Learn. Analyze.", 520, 340, 24, theme->accent);
-            if (elapsed > 1.8f || IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_ESCAPE))
-                screen = SCREEN_MENU;
-        } else if (screen == SCREEN_MENU) {
-            drawBoard();
-            drawLeftPanel();
-            drawMenu();
-        } else if (screen == SCREEN_SETUP) {
-            drawSetup();
-        } else if (screen == SCREEN_GAME) {
-            drawBoard();
-            drawLeftPanel();
-            drawSidePanels();
-        } else if (screen == SCREEN_SETTINGS) {
-            drawSettings();
-        } else if (screen == SCREEN_LEARN) {
-            drawLearnScreen();
-        } else if (screen == SCREEN_ABOUT) {
-            drawAboutScreen();
-        } else if (screen == SCREEN_RESULTS) {
-            const Theme *theme = themesGet(theme_id);
-            DrawRectangle(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, theme->background);
-            DrawText("GAME COMPLETE", 440, 220, 42, theme->accent);
-            DrawText(message, 450, 300, 24, theme->field);
-            drawButton((Rectangle){430,390,190,52}, "Rematch", true);
-            drawButton((Rectangle){660,390,190,52}, "Main Menu", true);
-            if (button((Rectangle){430,390,190,52}, "Rematch", true)) {
-                gameReset(&game);
-                undo_available = false;
-                game_started = true;
-                ai_state = AI_IDLE;
-                ai_timer = 0.4f;
-                ai_has_score = false;
-                screen = SCREEN_GAME;
-                snprintf(message, sizeof(message), "Opening roll.");
-            }
-            if (button((Rectangle){660,390,190,52}, "Main Menu", true))
-                screen = SCREEN_MENU;
-        }
-        EndTextureMode();
-
-        float scale_x = (float)GetScreenWidth() / SCREEN_WIDTH;
-        float scale_y = (float)GetScreenHeight() / SCREEN_HEIGHT;
-        float scale = scale_x < scale_y ? scale_x : scale_y;
-        Rectangle destination = {
-            ((float)GetScreenWidth() - SCREEN_WIDTH * scale) / 2.0f,
-            ((float)GetScreenHeight() - SCREEN_HEIGHT * scale) / 2.0f,
-            SCREEN_WIDTH * scale,
-            SCREEN_HEIGHT * scale
-        };
-        Rectangle source = {0, 0, SCREEN_WIDTH, -SCREEN_HEIGHT};
-
-        BeginDrawing();
-        ClearBackground(BLACK);
-        DrawTexturePro(logical_canvas.texture, source, destination,
-                       (Vector2){0, 0}, 0, WHITE);
-        EndDrawing();
+        updateAndDrawFrame();
     }
-    UnloadRenderTexture(logical_canvas);
-    CloseWindow();
+    cleanupApp();
+#endif
     return 0;
 }
