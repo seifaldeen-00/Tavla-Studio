@@ -3,6 +3,7 @@
 #include "rules.h"
 #include "themes.h"
 #include "board_layout.h"
+#include "computer.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -10,20 +11,52 @@
 #define SCREEN_HEIGHT 720
 #define BOARD_X 218
 #define BOARD_WIDTH 806
+#define AI_MAX_TURNS 4096
+#define AI_MOVE_DELAY_SECONDS 0.9f
+#define MAX_CHECKER_ACTIONS RULES_MAX_TURN_MOVES
 
 typedef enum {
-    SCREEN_WELCOME, SCREEN_MENU, SCREEN_GAME, SCREEN_SETTINGS,
+    SCREEN_WELCOME, SCREEN_MENU, SCREEN_SETUP, SCREEN_GAME, SCREEN_SETTINGS,
     SCREEN_LEARN, SCREEN_ABOUT, SCREEN_RESULTS
 } Screen;
+
+typedef enum { MODE_LOCAL, MODE_HUMAN_VS_AI } GameMode;
+typedef enum { AI_EASY, AI_MEDIUM, AI_HARD } AIDifficulty;
+typedef enum { AI_IDLE, AI_THINKING, AI_MOVING, AI_ERROR } AIState;
+typedef struct {
+    Move moves[RULES_MAX_TURN_MOVES];
+    int count;
+    int total;
+} CheckerAction;
 
 static Screen screen = SCREEN_WELCOME;
 static ThemeId theme_id = THEME_ROYAL_WALNUT;
 static ThemeId applied_theme = THEME_ROYAL_WALNUT;
 static ThemeId preview_theme = THEME_ROYAL_WALNUT;
+static GameMode game_mode = MODE_LOCAL;
+static GameMode setup_mode = MODE_LOCAL;
+static AIDifficulty difficulty = AI_MEDIUM;
+static AIDifficulty setup_difficulty = AI_MEDIUM;
+static Player human_side = PLAYER_WHITE;
+static Player setup_human_side = PLAYER_WHITE;
+static Player ai_side = PLAYER_BLACK;
 static GameState game;
 static GameSnapshot undo_snapshot;
+static Turn legal_turn_cache[AI_MAX_TURNS];
+static Turn ai_plan;
+static ComputerScore ai_score;
+static size_t ai_turn_count;
+static size_t legal_turn_count;
+static GameState cached_game;
+static RulesTurnStatus legal_turn_status = RULES_TURNS_INVALID_INPUT;
+static int ai_move_index;
+static float ai_timer;
+static uint32_t ai_random_state = 1;
+static AIState ai_state = AI_IDLE;
+static bool ai_has_score;
 static bool undo_available = false;
 static int selected_origin = -2;
+static int selected_action = -1;
 static double welcome_start;
 static char message[128] = "Roll to begin.";
 static char settings_message[128] = "";
@@ -33,6 +66,148 @@ static Vector2 mouse_position;
 static bool click_available;
 static bool debug_overlay;
 static bool game_started;
+
+static uint32_t aiRandom(void *context)
+{
+    uint32_t *state = (uint32_t *)context;
+    uint32_t value = *state;
+    value ^= value << 13;
+    value ^= value >> 17;
+    value ^= value << 5;
+    if (value == 0) value = UINT32_C(0x9e3779b9);
+    *state = value;
+    return value;
+}
+
+static bool isComputerTurn(void)
+{
+    return game_mode == MODE_HUMAN_VS_AI && game.side == ai_side;
+}
+
+static bool isHumanTurn(void)
+{
+    return !isComputerTurn();
+}
+
+static bool sameGamePosition(const GameState *left, const GameState *right)
+{
+    if (left->side != right->side || left->dice_count != right->dice_count ||
+        left->phase != right->phase || left->turn_moves != right->turn_moves ||
+        left->opening_roll != right->opening_roll)
+        return false;
+    for (int i = 0; i < BOARD_POINTS; ++i)
+        if (left->board[i] != right->board[i]) return false;
+    for (int side = PLAYER_WHITE; side <= PLAYER_BLACK; ++side)
+        if (left->bar[side] != right->bar[side] ||
+            left->borne_off[side] != right->borne_off[side])
+            return false;
+    for (int i = 0; i < 4; ++i)
+        if (left->dice[i] != right->dice[i] ||
+            left->die_used[i] != right->die_used[i])
+            return false;
+    return true;
+}
+
+static RulesTurnStatus refreshLegalTurnCache(void)
+{
+    if (sameGamePosition(&game, &cached_game) &&
+        legal_turn_status != RULES_TURNS_INVALID_INPUT)
+        return legal_turn_status;
+
+    cached_game = game;
+    legal_turn_count = 0;
+    legal_turn_status = rulesGenerateTurns(&game, legal_turn_cache,
+                                            AI_MAX_TURNS, &legal_turn_count);
+    return legal_turn_status;
+}
+
+static int getCheckerActions(int origin, CheckerAction *actions, int capacity)
+{
+    if (!actions || capacity <= 0 || origin < -1 ||
+        refreshLegalTurnCache() != RULES_TURNS_READY)
+        return 0;
+
+    int count = 0;
+    for (size_t turn = 0; turn < legal_turn_count; ++turn) {
+        const Turn *legal_turn = &legal_turn_cache[turn];
+        if (legal_turn->count == 0 || legal_turn->moves[0].origin != origin)
+            continue;
+
+        CheckerAction action = {0};
+        for (int step = 0; step < legal_turn->count; ++step) {
+            Move move = legal_turn->moves[step];
+            if (step > 0 &&
+                (action.moves[step - 1].destination < 0 ||
+                 move.origin != action.moves[step - 1].destination))
+                break;
+
+            action.moves[step] = move;
+            action.count = step + 1;
+            action.total += move.die;
+
+            bool duplicate = false;
+            for (int i = 0; i < count; ++i) {
+                if (actions[i].count == action.count &&
+                    actions[i].total == action.total &&
+                    actions[i].moves[action.count - 1].destination ==
+                        move.destination) {
+                    duplicate = true;
+                    break;
+                }
+            }
+            if (!duplicate && count < capacity)
+                actions[count++] = action;
+        }
+    }
+
+    for (int i = 1; i < count; ++i) {
+        CheckerAction value = actions[i];
+        int j = i;
+        while (j > 0 &&
+               (actions[j - 1].count > value.count ||
+                (actions[j - 1].count == value.count &&
+                 actions[j - 1].total > value.total))) {
+            actions[j] = actions[j - 1];
+            --j;
+        }
+        actions[j] = value;
+    }
+    return count;
+}
+
+static void setSelectedOrigin(int origin)
+{
+    selected_origin = origin;
+    selected_action = -1;
+}
+
+static void formatActionLabel(const CheckerAction *action, char *text, size_t size)
+{
+    if (action->count == 1) {
+        snprintf(text, size, "%d", action->total);
+    } else if (action->count == 2) {
+        snprintf(text, size, "%d=%d+%d", action->total,
+                 action->moves[0].die, action->moves[1].die);
+    } else {
+        snprintf(text, size, "%d=%dx%d", action->total,
+                 action->moves[0].die, action->count);
+    }
+}
+
+static void formatMoveDescription(const Move *move, char *text, size_t size)
+{
+    char from[16];
+    char to[16];
+    if (move->origin < 0)
+        snprintf(from, sizeof(from), "bar");
+    else
+        snprintf(from, sizeof(from), "%d", move->origin + 1);
+    if (move->destination < 0)
+        snprintf(to, sizeof(to), "off");
+    else
+        snprintf(to, sizeof(to), "%d", move->destination + 1);
+    snprintf(text, size, "%s to %s using %d", from, to, move->die);
+}
 
 static bool saveThemePreference(ThemeId id)
 {
@@ -83,7 +258,63 @@ static void applyMove(const Move *move)
                  side == PLAYER_WHITE ? "White" : "Black",
                  origin_number, move->destination + 1, move->die, remaining);
     }
-    selected_origin = -2;
+    setSelectedOrigin(-2);
+    if (game.phase == GAME_OVER) {
+        screen = SCREEN_RESULTS;
+        game_started = false;
+        snprintf(message, sizeof(message), "%s wins!",
+                 side == PLAYER_WHITE ? "White" : "Black");
+    }
+}
+
+static void applyCheckerAction(const CheckerAction *action)
+{
+    if (!action || action->count < 1 ||
+        action->count > RULES_MAX_TURN_MOVES)
+        return;
+    if (action->count == 1) {
+        applyMove(&action->moves[0]);
+        return;
+    }
+
+    Player side = game.side;
+    gameSnapshot(&game, &undo_snapshot);
+    undo_available = true;
+    for (int i = 0; i < action->count; ++i) {
+        if (!rulesApplyMove(&game, &action->moves[i])) {
+            gameRestore(&game, &undo_snapshot);
+            undo_available = false;
+            snprintf(message, sizeof(message),
+                     "Combined move failed validation; no part was applied.");
+            return;
+        }
+    }
+
+    char dice[32] = "";
+    for (int i = 0; i < action->count; ++i) {
+        size_t used = strlen(dice);
+        snprintf(dice + used, sizeof(dice) - used, "%s%d",
+                 i == 0 ? "" : "+", action->moves[i].die);
+    }
+    int from = action->moves[0].origin;
+    int destination = action->moves[action->count - 1].destination;
+    if (destination < 0) {
+        char from_label[16];
+        if (from >= 0)
+            snprintf(from_label, sizeof(from_label), "%d", from + 1);
+        else
+            snprintf(from_label, sizeof(from_label), "the bar");
+        snprintf(message, sizeof(message),
+                 "%s bore off from %s using %s (%d steps total).",
+                 side == PLAYER_WHITE ? "White" : "Black",
+                 from_label, dice, action->total);
+    } else {
+        snprintf(message, sizeof(message),
+                 "%s moved %d to %d using %s (%d steps total).",
+                 side == PLAYER_WHITE ? "White" : "Black",
+                 from + 1, destination + 1, dice, action->total);
+    }
+    setSelectedOrigin(-2);
     if (game.phase == GAME_OVER) {
         screen = SCREEN_RESULTS;
         game_started = false;
@@ -129,6 +360,28 @@ static void drawButton(Rectangle r, const char *text, bool enabled)
 }
 
 static bool button(Rectangle r, const char *text, bool enabled)
+{
+    (void)text;
+    return enabled && consumeClick(r);
+}
+
+static void drawMoveChoice(Rectangle r, const char *text, bool enabled,
+                           bool selected)
+{
+    const Theme *theme = themesGet(theme_id);
+    bool hover = pointInside(r, getLogicalMouse()) && enabled;
+    Color fill = selected ? theme->accent :
+        (enabled ? (hover ? theme->accent : theme->panel) : Fade(theme->panel, 0.55f));
+    DrawRectangleRounded(r, 0.12f, 6, fill);
+    DrawRectangleRoundedLines(r, 0.12f, 6,
+                              enabled ? theme->accent : Fade(theme->accent, 0.35f));
+    int width = MeasureText(text, 12);
+    DrawText(text, (int)(r.x + (r.width - width) / 2),
+             (int)(r.y + (r.height - 12) / 2), 12,
+             enabled ? theme->field : Fade(theme->field, 0.45f));
+}
+
+static bool moveChoiceButton(Rectangle r, const char *text, bool enabled)
 {
     (void)text;
     return enabled && consumeClick(r);
@@ -272,18 +525,24 @@ static void drawBoard(void)
         }
     }
 
-    Move moves[96];
-    int move_count = game.phase == GAME_MOVE
-        ? rulesGenerateMoves(&game, moves, 96) : 0;
-    for (int i = 0; i < move_count; ++i) {
-        if (moves[i].origin == selected_origin && moves[i].destination >= 0) {
-            int point = moves[i].destination + 1;
+    CheckerAction actions[MAX_CHECKER_ACTIONS];
+    int action_count = game.phase == GAME_MOVE && selected_origin != -2
+        ? getCheckerActions(selected_origin, actions, MAX_CHECKER_ACTIONS) : 0;
+    for (int i = 0; i < action_count; ++i) {
+        if (selected_action >= 0 && selected_action != i)
+            continue;
+        int destination = actions[i].moves[actions[i].count - 1].destination;
+        if (destination >= 0) {
+            int point = destination + 1;
             float cx = boardLayoutPointCenterX(board_layout, point);
             float cy = point >= 13 ? 265.0f : 455.0f;
             DrawCircleLines((int)cx, (int)cy, 20, theme->accent);
             DrawCircleLines((int)cx, (int)cy, 17, theme->field);
-            DrawText(TextFormat("%d", moves[i].die), (int)cx - 4,
-                     point >= 13 ? 278 : 432, 12, theme->accent);
+            char label[24];
+            formatActionLabel(&actions[i], label, sizeof(label));
+            int text_width = MeasureText(label, 10);
+            DrawText(label, (int)cx - text_width / 2,
+                     point >= 13 ? 278 : 432, 10, theme->accent);
         }
     }
 
@@ -307,9 +566,14 @@ static void drawSidePanels(void)
     const Theme *theme = themesGet(theme_id);
     DrawRectangle(1024, 0, 256, SCREEN_HEIGHT, theme->background);
     DrawText("Tavla Studio", 1045, 24, 24, theme->field);
-    DrawText(game.opening_roll ? "OPENING ROLL" :
-             (game.side == PLAYER_WHITE ? "WHITE TO MOVE" : "BLACK TO MOVE"),
-             1045, 64, 20, theme->accent);
+    const char *turn_label;
+    if (ai_state == AI_THINKING) turn_label = "AI THINKING";
+    else if (ai_state == AI_MOVING)
+        turn_label = TextFormat("AI MOVING %d OF %d", ai_move_index + 1, ai_plan.count);
+    else if (ai_state == AI_ERROR) turn_label = "AI ERROR";
+    else if (game.opening_roll) turn_label = "OPENING ROLL";
+    else turn_label = game.side == PLAYER_WHITE ? "WHITE TO MOVE" : "BLACK TO MOVE";
+    DrawText(turn_label, 1045, 64, 18, theme->accent);
 
     for (int die = 0; die < game.dice_count; ++die) {
         int x = 1045 + (die % 2) * 58;
@@ -324,29 +588,57 @@ static void drawSidePanels(void)
     DrawText(TextFormat("Off  W:%d  B:%d", game.borne_off[0], game.borne_off[1]),
              1045, 224, 15, theme->field);
 
-    Move possible[96];
-    int possible_count = game.phase == GAME_MOVE
-        ? rulesGenerateMoves(&game, possible, 96) : 0;
-    bool all_dice_used = game.phase == GAME_MOVE && rulesAllDiceUsed(&game);
-    drawButton((Rectangle){1045, 244, 190, 44}, "Roll", game.phase == GAME_ROLL);
-    drawButton((Rectangle){1045, 298, 190, 44}, "Undo", undo_available && game.phase == GAME_MOVE);
-    drawButton((Rectangle){1045, 352, 190, 44},
-               possible_count == 0 && !all_dice_used ? "Pass Turn" : "Confirm Turn",
-               game.phase == GAME_MOVE && (possible_count == 0 || all_dice_used));
-    drawButton((Rectangle){1045, 406, 190, 44}, "Hint", true);
-    drawButton((Rectangle){1045, 460, 190, 44}, "Bear Off",
-               game.phase == GAME_MOVE && selected_origin >= 0);
-
-    drawButton((Rectangle){1045, 514, 190, 44}, "Settings", true);
-    drawButton((Rectangle){1045, 568, 190, 44}, "Menu", true);
-
-    drawWrappedMessage(message, 1045, 620, 205, 14, theme->field);
-    if (game.dice_count == 4 && game.phase == GAME_MOVE) {
-        DrawText("DOUBLE - 4 uses", 1045, 660, 14, theme->accent);
-        for (int i = 0; i < 4; ++i)
-            DrawCircle(1054 + i * 18, 690, 6,
-                       game.die_used[i] ? Fade(theme->accent, 0.25f) : theme->accent);
+    RulesTurnStatus turn_status = refreshLegalTurnCache();
+    CheckerAction actions[MAX_CHECKER_ACTIONS];
+    int action_count = game.phase == GAME_MOVE && selected_origin != -2
+        ? getCheckerActions(selected_origin, actions, MAX_CHECKER_ACTIONS) : 0;
+    if (selected_origin != -2) {
+        DrawText("MOVE OPTIONS (steps / dice)", 1045, 239, 12, theme->accent);
+        if (action_count == 0) {
+            DrawText("No legal move from this checker.", 1045, 257, 11, theme->field);
+        } else {
+            const float gap = 4.0f;
+            float width = (190.0f - gap * (action_count - 1)) / action_count;
+            for (int i = 0; i < action_count; ++i) {
+                char label[24];
+                formatActionLabel(&actions[i], label, sizeof(label));
+                Rectangle option = {
+                    1045.0f + i * (width + gap), 253.0f, width, 31.0f
+                };
+                drawMoveChoice(option, label, isHumanTurn() && ai_state == AI_IDLE,
+                               selected_action == i);
+            }
+        }
+    } else {
+        DrawText("Select a checker for move options.", 1045, 253, 11, theme->field);
     }
+
+    bool all_dice_used = game.phase == GAME_MOVE && rulesAllDiceUsed(&game);
+    bool can_control = isHumanTurn() && ai_state == AI_IDLE;
+    drawButton((Rectangle){1045, 294, 190, 40}, "Roll",
+               can_control && game.phase == GAME_ROLL &&
+               (game_mode == MODE_LOCAL || !game.opening_roll));
+    drawButton((Rectangle){1045, 340, 190, 40}, "Undo",
+               can_control && undo_available && game.phase == GAME_MOVE);
+    const char *turn_action = turn_status == RULES_TURNS_NO_MOVES
+        ? "Pass Turn" : "Confirm Turn";
+    bool can_finish_turn = turn_status == RULES_TURNS_NO_MOVES ||
+        turn_status == RULES_TURNS_COMPLETE ||
+        (turn_status == RULES_TURNS_READY && all_dice_used);
+    drawButton((Rectangle){1045, 386, 190, 40}, turn_action,
+               can_control && game.phase == GAME_MOVE && can_finish_turn);
+    drawButton((Rectangle){1045, 432, 190, 40}, "Hint", can_control);
+    drawButton((Rectangle){1045, 478, 190, 40}, "Bear Off",
+               can_control && game.phase == GAME_MOVE && selected_origin >= 0);
+
+    drawButton((Rectangle){1045, 524, 190, 40}, "Settings", true);
+    drawButton((Rectangle){1045, 570, 190, 40}, "Menu", true);
+
+    drawWrappedMessage(message, 1045, 632, 205, 12, theme->field);
+    if (game.phase == GAME_MOVE &&
+        turn_status != RULES_TURNS_READY &&
+        turn_status != RULES_TURNS_NO_MOVES)
+        DrawText("Legal-turn generation failed.", 1045, 614, 11, RED);
 }
 
 static void drawLeftPanel(void)
@@ -363,8 +655,14 @@ static void drawLeftPanel(void)
                              active ? Fade(theme->accent, 0.18f) : theme->panel);
         DrawRectangleRoundedLines(card, 0.08f, 8,
                                   active ? theme->accent : Fade(theme->field, 0.35f));
-        DrawText(side == PLAYER_WHITE ? "PLAYER 1 - WHITE" : "PLAYER 2 - BLACK",
-                 28, y + 18, 15, theme->field);
+        const char *player_label;
+        if (game_mode == MODE_HUMAN_VS_AI && side == (int)ai_side)
+            player_label = "TAVLA AI";
+        else if (game_mode == MODE_HUMAN_VS_AI)
+            player_label = "HUMAN";
+        else
+            player_label = side == PLAYER_WHITE ? "PLAYER 1 - WHITE" : "PLAYER 2 - BLACK";
+        DrawText(player_label, 28, y + 18, 15, theme->field);
         DrawText(active ? "ACTIVE TURN" : "Waiting", 28, y + 48, 14,
                  active ? theme->accent : Fade(theme->field, 0.7f));
         DrawText(TextFormat("Pips: %d", gameCalculatePips(&game, (Player)side)),
@@ -413,78 +711,144 @@ static void rollDice(void)
     snprintf(message, sizeof(message), "Rolled %d and %d.", a, b);
 }
 
+static void finishTurn(bool passed)
+{
+    Player previous_side = game.side;
+    game.side = game.side == PLAYER_WHITE ? PLAYER_BLACK : PLAYER_WHITE;
+    game.phase = GAME_ROLL;
+    game.dice_count = 0;
+    game.turn_moves = 0;
+    undo_available = false;
+    setSelectedOrigin(-2);
+    ai_state = AI_IDLE;
+    ai_timer = 0.0f;
+    ai_turn_count = 0;
+    ai_move_index = 0;
+    if (passed)
+        snprintf(message, sizeof(message), "No legal moves. Turn passed.");
+    else if (game_mode == MODE_HUMAN_VS_AI && previous_side == ai_side)
+        snprintf(message, sizeof(message), "AI turn complete. Your turn.");
+    else if (game_mode == MODE_HUMAN_VS_AI)
+        snprintf(message, sizeof(message), "Your turn complete. AI is next.");
+    else
+        snprintf(message, sizeof(message), "Turn complete. Next player: %s.",
+                 game.side == PLAYER_WHITE ? "White" : "Black");
+}
+
 static void handleGameInput(void)
 {
-    Move moves[96];
-    int move_count = rulesGenerateMoves(&game, moves, 96);
+    RulesTurnStatus turn_status = refreshLegalTurnCache();
+    CheckerAction actions[MAX_CHECKER_ACTIONS];
+    int action_count = game.phase == GAME_MOVE && selected_origin != -2
+        ? getCheckerActions(selected_origin, actions, MAX_CHECKER_ACTIONS) : 0;
 
-    if (button((Rectangle){1045,244,190,44}, "Roll", game.phase == GAME_ROLL))
+    if (button((Rectangle){1045,524,190,40}, "Settings", true)) {
+        preview_theme = theme_id;
+        screen = SCREEN_SETTINGS;
+        return;
+    }
+    if (button((Rectangle){1045,570,190,40}, "Menu", true)) {
+        screen = SCREEN_MENU;
+        return;
+    }
+
+    if (!isHumanTurn() || ai_state != AI_IDLE)
+        return;
+
+    if (selected_origin != -2 && game.phase == GAME_MOVE) {
+        const float gap = 4.0f;
+        float width = action_count > 0
+            ? (190.0f - gap * (action_count - 1)) / action_count : 0.0f;
+        for (int i = 0; i < action_count; ++i) {
+            Rectangle option = {
+                1045.0f + i * (width + gap), 253.0f, width, 31.0f
+            };
+            if (moveChoiceButton(option, "", true)) {
+                selected_action = i;
+                char label[24];
+                formatActionLabel(&actions[i], label, sizeof(label));
+                snprintf(message, sizeof(message),
+                         "Selected %s. Click its highlighted destination.", label);
+                return;
+            }
+        }
+    }
+
+    if (button((Rectangle){1045,294,190,40}, "Roll", game.phase == GAME_ROLL))
         rollDice();
-    if (button((Rectangle){1045,298,190,44}, "Undo",
+    if (button((Rectangle){1045,340,190,40}, "Undo",
                undo_available && game.phase == GAME_MOVE)) {
         gameRestore(&game, &undo_snapshot);
         undo_available = false;
-        selected_origin = -2;
+        setSelectedOrigin(-2);
         snprintf(message, sizeof(message), "Move undone.");
     }
     bool all_dice_used = game.phase == GAME_MOVE && rulesAllDiceUsed(&game);
-    bool forced_pass = move_count == 0 && !all_dice_used;
+    bool forced_pass = turn_status == RULES_TURNS_NO_MOVES;
     const char *turn_button = forced_pass ? "Pass Turn" : "Confirm Turn";
-    if (button((Rectangle){1045,352,190,44}, turn_button,
-               game.phase == GAME_MOVE && (move_count == 0 || all_dice_used))) {
-        game.side = game.side == PLAYER_WHITE ? PLAYER_BLACK : PLAYER_WHITE;
-        game.phase = GAME_ROLL;
-        game.dice_count = 0;
-        game.turn_moves = 0;
-        undo_available = false;
-        selected_origin = -2;
-        snprintf(message, sizeof(message), forced_pass
-                 ? "No legal moves. Turn passed."
-                 : "Turn confirmed. Roll for the next player.");
+    if (button((Rectangle){1045,386,190,40}, turn_button,
+               game.phase == GAME_MOVE &&
+               (forced_pass || turn_status == RULES_TURNS_COMPLETE ||
+                (turn_status == RULES_TURNS_READY && all_dice_used)))) {
+        finishTurn(forced_pass);
+        return;
     }
-    if (button((Rectangle){1045,406,190,44}, "Hint", true)) {
+    if (button((Rectangle){1045,432,190,40}, "Hint", true)) {
         if (game.phase != GAME_MOVE) {
             snprintf(message, sizeof(message), "Roll first to get a move hint.");
-        } else if (move_count == 0) {
+        } else if (turn_status == RULES_TURNS_NO_MOVES) {
             snprintf(message, sizeof(message), "No legal moves; confirm to pass.");
+        } else if (turn_status == RULES_TURNS_COMPLETE) {
+            snprintf(message, sizeof(message), "No dice remain. Confirm the turn.");
+        } else if (turn_status != RULES_TURNS_READY) {
+            snprintf(message, sizeof(message), "Hint unavailable: legal-turn generation failed.");
         } else {
-            Move hint = moves[0];
-            selected_origin = hint.origin;
-            if (hint.destination >= 0)
-                snprintf(message, sizeof(message), "Hint: %d to %d with die %d. A legal suggestion, not a guaranteed best move.",
-                         hint.origin + 1, hint.destination + 1, hint.die);
-            else
-                snprintf(message, sizeof(message), "Hint: bear off from %d with die %d.",
-                         hint.origin + 1, hint.die);
-        }
-    }
-    if (button((Rectangle){1045,460,190,44}, "Bear Off",
-               game.phase == GAME_MOVE && selected_origin >= 0)) {
-        bool applied = false;
-        for (int i = 0; i < move_count; ++i) {
-            if (moves[i].origin == selected_origin && moves[i].destination == -1) {
-                applyMove(&moves[i]);
-                applied = true;
-                break;
+            ComputerScore hint_score;
+            Turn hint;
+            ComputerChoiceStatus hint_status = turn_status == RULES_TURNS_READY
+                ? computerChooseMediumTurn(&game, legal_turn_cache, legal_turn_count,
+                                           &hint, &hint_score)
+                : COMPUTER_CHOICE_INVALID_INPUT;
+            if (hint_status == COMPUTER_CHOICE_OK) {
+                setSelectedOrigin(hint.moves[0].origin);
+                int from = hint.moves[0].origin >= 0
+                    ? hint.moves[0].origin + 1 : 0;
+                int to = hint.moves[0].destination >= 0
+                    ? hint.moves[0].destination + 1 : 0;
+                snprintf(message, sizeof(message),
+                         "Suggested %d to %d with %d; heuristic score %d. Hint does not change the game.",
+                         from, to, hint.moves[0].die, hint_score.total);
+            } else {
+                snprintf(message, sizeof(message), "Hint unavailable: no complete legal turn could be analyzed.");
             }
         }
-        if (!applied)
+    }
+    if (button((Rectangle){1045,478,190,40}, "Bear Off",
+               game.phase == GAME_MOVE && selected_origin >= 0)) {
+        int bear_off_action = -1;
+        int bear_off_count = 0;
+        for (int i = 0; i < action_count; ++i) {
+            if (actions[i].moves[actions[i].count - 1].destination == -1 &&
+                (selected_action < 0 || selected_action == i)) {
+                bear_off_action = i;
+                ++bear_off_count;
+            }
+        }
+        if (bear_off_count == 1) {
+            applyCheckerAction(&actions[bear_off_action]);
+        } else if (bear_off_count > 1) {
+            snprintf(message, sizeof(message), "Select a die option before bearing off.");
+        } else {
             snprintf(message, sizeof(message), "No legal bearing-off move from that checker.");
+        }
     }
-    if (button((Rectangle){1045,514,190,44}, "Settings", true)) {
-        preview_theme = theme_id;
-        screen = SCREEN_SETTINGS;
-    }
-    if (button((Rectangle){1045,568,190,44}, "Menu", true))
-        screen = SCREEN_MENU;
-
     if (game.phase != GAME_MOVE) return;
     if (click_available) {
         click_available = false;
         Vector2 mouse = getLogicalMouse();
         BoardHit hit = boardLayoutHitTest(board_layout, mouse.x, mouse.y);
         if (hit.kind == BOARD_HIT_NONE) {
-            selected_origin = -2;
+            setSelectedOrigin(-2);
             return;
         }
         if (selected_origin == -2) {
@@ -492,42 +856,220 @@ static void handleGameInput(void)
             int point = hit.kind == BOARD_HIT_POINT
                 ? boardLayoutPointIndex(hit.point_number) : -1;
             if (hit.kind == BOARD_HIT_BAR && game.bar[game.side] > 0) {
-                selected_origin = -1;
-                snprintf(message, sizeof(message), "Checker selected from the bar. Enter first.");
+                setSelectedOrigin(-1);
+                snprintf(message, sizeof(message),
+                         "Checker selected from the bar. Choose a move option, then a destination.");
                 return;
             }
             if (point < 0 || game.board[point] * sign <= 0) {
                 snprintf(message, sizeof(message), "Select one of your checkers.");
                 return;
             }
-            selected_origin = point;
-            snprintf(message, sizeof(message), "Choose a highlighted destination or another checker.");
+            setSelectedOrigin(point);
+            snprintf(message, sizeof(message),
+                     "Choose a move option, then click its highlighted destination.");
         } else {
-            bool applied = false;
-            for (int i = 0; i < move_count; ++i) {
-                int clicked_destination = hit.kind == BOARD_HIT_POINT
-                    ? boardLayoutPointIndex(hit.point_number) : -2;
-                if (moves[i].origin == selected_origin &&
-                    moves[i].destination == clicked_destination) {
-                    applyMove(&moves[i]);
-                    applied = true;
-                    break;
+            int clicked_destination = hit.kind == BOARD_HIT_POINT
+                ? boardLayoutPointIndex(hit.point_number) : -2;
+            int matching_action = -1;
+            int match_count = 0;
+            for (int i = 0; i < action_count; ++i) {
+                if (selected_action >= 0 && selected_action != i)
+                    continue;
+                if (actions[i].moves[actions[i].count - 1].destination ==
+                    clicked_destination) {
+                    matching_action = i;
+                    ++match_count;
                 }
             }
-            if (!applied && hit.kind == BOARD_HIT_POINT) {
+            if (match_count == 1) {
+                applyCheckerAction(&actions[matching_action]);
+            } else if (match_count > 1) {
+                snprintf(message, sizeof(message),
+                         "Several dice choices reach there. Select the move option first.");
+            } else if (hit.kind == BOARD_HIT_POINT) {
                 int point = boardLayoutPointIndex(hit.point_number);
                 int sign = game.side == PLAYER_WHITE ? 1 : -1;
                 if (point >= 0 && game.board[point] * sign > 0) {
-                    selected_origin = point;
-                    snprintf(message, sizeof(message), "Source changed. Choose a legal destination.");
+                    setSelectedOrigin(point);
+                    snprintf(message, sizeof(message),
+                             "Source changed. Choose a move option and destination.");
                 } else {
-                    selected_origin = -2;
+                    setSelectedOrigin(-2);
                     snprintf(message, sizeof(message), "That destination is not legal; selection cleared.");
                 }
-            } else if (!applied) {
-                selected_origin = -2;
+            } else {
+                setSelectedOrigin(-2);
                 snprintf(message, sizeof(message), "That is not a legal destination.");
             }
+        }
+    }
+}
+
+static void computerUpdate(float delta)
+{
+    if (screen != SCREEN_GAME || game_mode != MODE_HUMAN_VS_AI ||
+        game.phase == GAME_OVER || ai_state == AI_ERROR)
+        return;
+
+    if (game.opening_roll && game.phase == GAME_ROLL) {
+        if (ai_timer > 0.0f) {
+            ai_timer -= delta;
+            return;
+        }
+        rollDice();
+        if (game.opening_roll) {
+            ai_timer = 0.65f;
+            return;
+        }
+        if (isComputerTurn()) {
+            ai_state = AI_THINKING;
+            ai_timer = 0.35f;
+            snprintf(message, sizeof(message), "Opening roll won. Tavla AI is thinking.");
+        } else {
+            snprintf(message, sizeof(message), "You won the opening roll. Use both dice.");
+        }
+        return;
+    }
+
+    if (!isComputerTurn())
+        return;
+
+    if (ai_state == AI_IDLE) {
+        if (game.phase == GAME_ROLL) {
+            if (ai_timer > 0.0f) {
+                ai_timer -= delta;
+                return;
+            }
+            rollDice();
+            ai_state = AI_THINKING;
+            ai_timer = 0.35f;
+            snprintf(message, sizeof(message), "Tavla AI rolled. Considering legal turns.");
+            return;
+        }
+        if (game.phase == GAME_MOVE) {
+            ai_state = AI_THINKING;
+            ai_timer = 0.35f;
+            snprintf(message, sizeof(message), "Tavla AI is considering complete legal turns.");
+        }
+        return;
+    }
+
+    if (ai_state == AI_THINKING) {
+        ai_timer -= delta;
+        if (ai_timer > 0.0f)
+            return;
+
+        RulesTurnStatus generated = refreshLegalTurnCache();
+        ai_turn_count = legal_turn_count;
+        if (generated == RULES_TURNS_NO_MOVES) {
+            finishTurn(true);
+            return;
+        }
+        if (generated != RULES_TURNS_READY) {
+            ai_state = AI_ERROR;
+            snprintf(message, sizeof(message),
+                     "AI could not generate a complete turn (status %d). No pass was applied.",
+                     (int)generated);
+            return;
+        }
+
+        ComputerChoiceStatus choice;
+        if (difficulty == AI_EASY) {
+            choice = computerChooseEasyTurn(legal_turn_cache, ai_turn_count,
+                                             aiRandom, &ai_random_state, &ai_plan);
+            ai_has_score = false;
+        } else if (difficulty == AI_MEDIUM) {
+            choice = computerChooseMediumTurn(&game, legal_turn_cache, ai_turn_count,
+                                              &ai_plan, &ai_score);
+            ai_has_score = choice == COMPUTER_CHOICE_OK;
+        } else {
+            choice = computerChooseHardTurn(&game, legal_turn_cache, ai_turn_count,
+                                            &ai_plan, &ai_score);
+            ai_has_score = choice == COMPUTER_CHOICE_OK;
+        }
+        if (choice != COMPUTER_CHOICE_OK || ai_plan.count < 1 ||
+            ai_plan.count > RULES_MAX_TURN_MOVES) {
+            ai_state = AI_ERROR;
+            snprintf(message, sizeof(message),
+                     "AI decision failed validation (status %d).",
+                     (int)choice);
+            return;
+        }
+
+        ai_move_index = 0;
+        ai_timer = 0.0f;
+        ai_state = AI_MOVING;
+        setSelectedOrigin(ai_plan.moves[0].origin);
+        char first_move[48];
+        formatMoveDescription(&ai_plan.moves[0], first_move, sizeof(first_move));
+        snprintf(message, sizeof(message),
+                 "AI selected a full turn. First: %s. Moving step 1 of %d.",
+                 first_move, ai_plan.count);
+        return;
+    }
+
+    if (ai_state == AI_MOVING) {
+        ai_timer += delta;
+        if (ai_timer < AI_MOVE_DELAY_SECONDS)
+            return;
+        ai_timer = 0.0f;
+
+        if (ai_move_index < 0 || ai_move_index >= ai_plan.count) {
+            ai_state = AI_ERROR;
+            snprintf(message, sizeof(message), "AI move sequence ended unexpectedly.");
+            return;
+        }
+        Move move = ai_plan.moves[ai_move_index];
+        char moved_description[48];
+        formatMoveDescription(&move, moved_description, sizeof(moved_description));
+        if (!rulesApplyMove(&game, &move)) {
+            ai_state = AI_ERROR;
+            snprintf(message, sizeof(message),
+                     "AI move failed rule validation. The turn was not silently passed.");
+            return;
+        }
+        ++ai_move_index;
+        undo_available = false;
+        if (game.phase == GAME_OVER) {
+            ai_state = AI_IDLE;
+            screen = SCREEN_RESULTS;
+            game_started = false;
+            snprintf(message, sizeof(message), "Tavla AI wins!");
+            return;
+        }
+
+        if (ai_move_index == ai_plan.count) {
+            int score = ai_has_score ? ai_score.total : 0;
+            int pip = ai_has_score ? ai_score.pips_advanced : 0;
+            int point = ai_has_score ? ai_score.new_protected_points : 0;
+            int pair = ai_has_score ? ai_score.new_adjacent_pairs : 0;
+            int blot = ai_has_score ? ai_score.new_blots : 0;
+            int hits = ai_has_score ? ai_score.hits : 0;
+            finishTurn(false);
+            if (difficulty == AI_EASY) {
+                snprintf(message, sizeof(message),
+                         "AI finished: %s. Easy selected a random legal turn.",
+                         moved_description);
+            } else if (difficulty == AI_MEDIUM) {
+                snprintf(message, sizeof(message),
+                         "AI finished: %s. Score %d: pips %+d, points +%d, pairs +%d, blots %d, hits +%d.",
+                         moved_description, score, pip, point, pair, blot, hits);
+            } else {
+                snprintf(message, sizeof(message),
+                         "AI finished: %s. Hard: expected hits %d/100 rolls, penalty %d, score %d.",
+                         moved_description,
+                         ai_score.expected_blots_hit_per_100_rolls,
+                         ai_score.risk_penalty, ai_score.hard_total);
+            }
+        } else {
+            setSelectedOrigin(ai_plan.moves[ai_move_index].origin);
+            char next_move[48];
+            formatMoveDescription(&ai_plan.moves[ai_move_index],
+                                  next_move, sizeof(next_move));
+            snprintf(message, sizeof(message),
+                     "AI moved %s. Next: %s.",
+                     moved_description, next_move);
         }
     }
 }
@@ -549,12 +1091,10 @@ static void drawMenu(void)
     Rectangle r = {500,218,280,42};
     drawButton(r, "New Game", true);
     if (button(r, "New Game", true)) {
-        gameReset(&game);
-        undo_available = false;
-        selected_origin = -2;
-        game_started = true;
-        strcpy(message, "Roll to begin.");
-        screen = SCREEN_GAME;
+        setup_mode = MODE_LOCAL;
+        setup_human_side = PLAYER_WHITE;
+        setup_difficulty = AI_MEDIUM;
+        screen = SCREEN_SETUP;
     }
     r.y += 48; drawButton(r, "Continue Game", game_started);
     if (button(r, "Continue Game", game_started)) screen = SCREEN_GAME;
@@ -574,6 +1114,85 @@ static void drawMenu(void)
     if (button(r, "About Us", true)) screen = SCREEN_ABOUT;
     r.y += 48; drawButton(r, "Exit", true);
     if (button(r, "Exit", true)) CloseWindow();
+}
+
+static void drawSetup(void)
+{
+    const Theme *theme = themesGet(theme_id);
+    DrawRectangle(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, theme->background);
+    DrawText("New Game", 60, 36, 34, theme->field);
+    DrawText("Choose who plays and review the AI difficulty.",
+             60, 82, 19, theme->accent);
+
+    DrawText("Game mode", 80, 146, 20, theme->field);
+    Rectangle local = {80, 182, 260, 56};
+    Rectangle versus_ai = {360, 182, 300, 56};
+    drawButton(local, "Human vs Human", true);
+    drawButton(versus_ai, "Human vs Computer", true);
+    DrawRectangleLinesEx(setup_mode == MODE_LOCAL ? local : versus_ai, 3, theme->accent);
+    if (button(local, "Human vs Human", true)) setup_mode = MODE_LOCAL;
+    if (button(versus_ai, "Human vs Computer", true)) setup_mode = MODE_HUMAN_VS_AI;
+
+    if (setup_mode == MODE_HUMAN_VS_AI) {
+        DrawText("Human plays as", 80, 276, 20, theme->field);
+        Rectangle white = {80, 312, 190, 52};
+        Rectangle black = {290, 312, 190, 52};
+        drawButton(white, "White", true);
+        drawButton(black, "Black", true);
+        DrawRectangleLinesEx(setup_human_side == PLAYER_WHITE ? white : black,
+                             3, theme->accent);
+        if (button(white, "White", true)) setup_human_side = PLAYER_WHITE;
+        if (button(black, "Black", true)) setup_human_side = PLAYER_BLACK;
+
+        DrawText("Difficulty", 80, 392, 20, theme->field);
+        Rectangle easy = {80, 428, 160, 52};
+        Rectangle medium = {250, 428, 160, 52};
+        Rectangle hard = {420, 428, 160, 52};
+        drawButton(easy, "Easy", true);
+        drawButton(medium, "Medium", true);
+        drawButton(hard, "Hard", true);
+        Rectangle selected_difficulty = setup_difficulty == AI_EASY ? easy :
+            (setup_difficulty == AI_HARD ? hard : medium);
+        DrawRectangleLinesEx(selected_difficulty, 3, theme->accent);
+        if (button(easy, "Easy", true)) setup_difficulty = AI_EASY;
+        if (button(medium, "Medium", true)) setup_difficulty = AI_MEDIUM;
+        if (button(hard, "Hard", true)) setup_difficulty = AI_HARD;
+        DrawText("Random legal turn", 80, 490, 14, theme->field);
+        DrawText("Position heuristic", 250, 490, 14, theme->field);
+        DrawText("Also estimates hit risk", 420, 490, 14, theme->field);
+    } else {
+        DrawText("Untimed local play. Opening roll decides who starts.",
+                 80, 292, 19, theme->field);
+    }
+
+    DrawText(TextFormat("Appearance: %s", themesName(theme_id)),
+             80, 548, 18, theme->field);
+    Rectangle back = {80, 620, 180, 48};
+    Rectangle start = {1000, 620, 220, 48};
+    drawButton(back, "Back", true);
+    drawButton(start, "Start Game", true);
+
+    if (button(back, "Back", true)) {
+        screen = SCREEN_MENU;
+        return;
+    }
+    if (button(start, "Start Game", true)) {
+        game_mode = setup_mode;
+        difficulty = setup_difficulty;
+        human_side = setup_human_side;
+        ai_side = human_side == PLAYER_WHITE ? PLAYER_BLACK : PLAYER_WHITE;
+        gameReset(&game);
+        undo_available = false;
+        setSelectedOrigin(-2);
+        ai_state = AI_IDLE;
+        ai_timer = 0.4f;
+        ai_turn_count = 0;
+        ai_move_index = 0;
+        ai_has_score = false;
+        game_started = true;
+        snprintf(message, sizeof(message), "Opening roll: each side rolls one die.");
+        screen = SCREEN_GAME;
+    }
 }
 
 static void drawLearnScreen(void)
@@ -726,6 +1345,8 @@ int main(void)
     SetWindowMinSize(960, 540);
     SetTargetFPS(60);
     SetRandomSeed((unsigned)GetTime());
+    ai_random_state = (uint32_t)(GetTime() * 1000000.0) ^ UINT32_C(0xa511e9b3);
+    if (ai_random_state == 0) ai_random_state = UINT32_C(0x9e3779b9);
     board_layout = boardLayoutDefault();
     logical_canvas = LoadRenderTexture(SCREEN_WIDTH, SCREEN_HEIGHT);
     SetTextureFilter(logical_canvas.texture, TEXTURE_FILTER_BILINEAR);
@@ -741,9 +1362,10 @@ int main(void)
         if (IsKeyPressed(KEY_F3))
             debug_overlay = !debug_overlay;
         if (screen == SCREEN_GAME && IsKeyPressed(KEY_ESCAPE))
-            selected_origin = -2;
+            setSelectedOrigin(-2);
         if (screen == SCREEN_GAME)
             handleGameInput();
+        computerUpdate(GetFrameTime());
 
         BeginTextureMode(logical_canvas);
         if (screen == SCREEN_WELCOME) {
@@ -761,6 +1383,8 @@ int main(void)
             drawBoard();
             drawLeftPanel();
             drawMenu();
+        } else if (screen == SCREEN_SETUP) {
+            drawSetup();
         } else if (screen == SCREEN_GAME) {
             drawBoard();
             drawLeftPanel();
@@ -782,6 +1406,9 @@ int main(void)
                 gameReset(&game);
                 undo_available = false;
                 game_started = true;
+                ai_state = AI_IDLE;
+                ai_timer = 0.4f;
+                ai_has_score = false;
                 screen = SCREEN_GAME;
                 snprintf(message, sizeof(message), "Opening roll.");
             }

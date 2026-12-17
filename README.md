@@ -40,15 +40,19 @@ mingw32-make test
 ```
 
 The engine tests cover opening stacks, the 15-checker invariant,
-167-pip opening counts, legal 3-1 continuations, compulsory maximum moves,
-the higher-die rule, bar entry and blocked entries, hits, bearing off,
-point hit testing, and scaled-window coordinate conversion.
+167-pip opening counts, complete legal turn sequences, compulsory maximum
+moves, the higher-die rule, blocked passes, bar entry, hits, bearing off,
+Easy, Medium, and risk-aware Hard AI decisions, point hit testing, and
+scaled-window coordinate conversion.
 
 ## Current scope
 
-The current increment focuses on reliable board input, legal move selection,
-turn setup, five palettes, and understandable feedback. Interactive lessons,
-challenges, computer opponents, match scoring, saves, statistics, replay,
+The current increment includes reliable board input, legal move selection,
+turn setup, five palettes, and Human-vs-AI games with Easy random, Medium
+heuristic, and Hard risk-aware opponents. Human move options include combining
+dice for one checker when each intermediate landing point is legal. AI moves
+pause between checker steps and report the move and die used. Interactive
+lessons, challenges, deeper search, match scoring, saves, statistics, replay,
 probability analysis, audio, and full animation remain future work.
 
 ## Source layout
@@ -57,5 +61,6 @@ probability analysis, audio, and full animation remain future work.
 - `src/game.c/.h` - game state, snapshots, validation, and pip counts
 - `src/rules.c/.h` - movement, bearing-off, and compulsory maximum-turn rules
 - `src/board_layout.c/.h` - shared logical point layout and mouse hit testing
+- `src/computer.c/.h` - Easy selection, Medium heuristic, and Hard hit-risk evaluation
 - `src/themes.c/.h` - five appearance palettes
 - `src/tests.c` - reproducible C engine tests
