@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111a16">
+  <meta name="description" content="Play Tavla Studio backgammon in your browser.">
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <title>Play Tavla Studio</title>
+  <link rel="stylesheet" href="./play.css">
+</head>
+<body>
+  <header class="play-header">
+    <a class="back-link" href="../" aria-label="Return to Tavla Studio home"><span aria-hidden="true">←</span> Home</a>
+    <a class="play-wordmark" href="../"><span class="wordmark-mark" aria-hidden="true">T</span><span>TAVLA <b>STUDIO</b></span></a>
+    <button id="fullscreen-button" class="quiet-button" type="button">Full screen <span aria-hidden="true">⛶</span></button>
+  </header>
+
+  <main class="play-main">
+    <div class="play-heading">
+      <div><p class="eyebrow">YOUR TABLE IS READY</p><h1>Make your move.</h1></div>
+      <p class="engine-status" id="engine-status" role="status" aria-live="polite">Loading the C game engine…</p>
+    </div>
+
+    <section class="game-controls" aria-label="Game setup and controls">
+      <div class="control-group">
+        <label for="difficulty">AI difficulty</label>
+        <select id="difficulty">
+          <option value="0">Easy</option>
+          <option value="1" selected>Medium</option>
+          <option value="2">Hard</option>
+        </select>
+      </div>
+      <div class="control-group">
+        <label for="human-side">Play as</label>
+        <select id="human-side">
+          <option value="0" selected>White</option>
+          <option value="1">Black</option>
+        </select>
+      </div>
+      <div class="control-group theme-control">
+        <label for="game-theme">Table theme</label>
+        <select id="game-theme" disabled>
+          <option value="0">Royal Walnut</option>
+          <option value="1">Midnight Emerald</option>
+          <option value="2">Ottoman Heritage</option>
+          <option value="3">Cyber Tavla</option>
+          <option value="4">Scandinavian Minimal</option>
+        </select>
+      </div>
+      <div class="control-actions">
+        <button id="start-ai" class="action-button action-primary" type="button" disabled>Play vs AI <span aria-hidden="true">→</span></button>
+        <button id="start-local" class="action-button" type="button" disabled>Two players</button>
+        <button id="pause-button" class="action-button" type="button" disabled>Pause</button>
+      </div>
+    </section>
+
+    <p class="orientation-note"><span aria-hidden="true">↻</span> The board stays playable in portrait. Turn your device sideways for a larger table.</p>
+
+    <section class="board-frame" aria-label="Tavla Studio game board">
+      <canvas id="canvas" width="1280" height="720" tabindex="0" role="img" aria-label="Backgammon game board. Use the game controls above to start a match, then interact with the board using your mouse or touch screen.">
+        Your browser does not support the canvas element. Use the game controls above or try a current version of Firefox, Chrome, Edge, or Safari.
+      </canvas>
+      <div class="canvas-loading" id="canvas-loading" aria-hidden="true">
+        <span class="loading-spinner"></span><span>Preparing the board…</span>
+      </div>
+    </section>
+
+    <div class="play-foot">
+      <p>Runs on your device. No account, download, or game data is sent to a server.</p>
+      <p>Dice rules, move validation, and AI are powered by the shared C engine.</p>
+    </div>
+  </main>
+
+  <script>
+    function setEngineStatus(text, kind) {
+      var status = document.getElementById("engine-status");
+      status.textContent = text;
+      status.dataset.kind = kind || "info";
+    }
+
+    function readSavedTheme() {
+      try {
+        var saved = localStorage.getItem("tavla.theme.v1");
+        var names = ["royal-walnut", "midnight-emerald", "ottoman-heritage", "cyber-tavla", "scandinavian"];
+        var namedIndex = names.indexOf(saved);
+        if (namedIndex >= 0) return namedIndex;
+        var id = Number(saved);
+        return Number.isInteger(id) && id >= 0 && id <= 4 ? id : 0;
+      } catch (error) {
+        console.warn("Tavla Studio could not read the saved theme.", error);
+        return 0;
+      }
+    }
+
+    var Module = {
+      canvas: document.getElementById("canvas"),
+      print: function (text) { console.log(text); },
+      printErr: function (text) {
+        console.error(text);
+        setEngineStatus("The game reported an error. Check the browser console for details.", "error");
+      },
+      setStatus: function (text) {
+        if (text) setEngineStatus(text, "info");
+      },
+      monitorRunDependencies: function (left) {
+        document.getElementById("canvas-loading").hidden = left === 0;
+      },
+      onRuntimeInitialized: function () {
+        document.getElementById("canvas-loading").hidden = true;
+        var savedTheme = readSavedTheme();
+        var result = Module.ccall("tavlaWebSetTheme", "number", ["number"], [savedTheme]);
+        if (result === 0) {
+          document.getElementById("game-theme").value = String(savedTheme);
+          setEngineStatus("Ready — choose a game to begin.", "ready");
+        } else if (result === 1) {
+          document.getElementById("game-theme").value = String(savedTheme);
+          setEngineStatus("Ready — browser storage is unavailable, so the theme may reset.", "ready");
+        } else {
+          setEngineStatus("The saved table theme could not be applied.", "error");
+        }
+        document.getElementById("start-ai").disabled = false;
+        document.getElementById("start-local").disabled = false;
+        document.getElementById("game-theme").disabled = false;
+      },
+      onAbort: function (reason) {
+        setEngineStatus("The game could not start: " + String(reason), "error");
+      }
+    };
+  </script>
+  {{{ SCRIPT }}}
+  <script src="./play.js"></script>
+</body>
+</html>

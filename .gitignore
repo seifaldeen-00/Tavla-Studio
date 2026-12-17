@@ -4,3 +4,5 @@
 *.pdb
 raylib.dll
 settings.dat
+build/
+dist/
