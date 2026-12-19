@@ -1,0 +1,9 @@
+# Private review package: never part of the public repository
+release/TavlaStudio-Review-*
+
+# Build output (recreated by web/build-site.sh, scripts/*.sh, Test.ps1, Package.ps1)
+build/
+web/target/
+
+# The web bundle is rebuilt from web/ and the Windows ZIP; it is not stored in Git
+release/TavlaStudio-Web-*

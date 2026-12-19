@@ -1,0 +1,63 @@
+[PASS] landing: Play now is the primary (gold) button
+[PASS] landing: download card shows TavlaStudio-Windows-1.1.0.zip and its SHA-256 from release.json
+[PASS] landing: fresh download of the ZIP is 49138505 bytes with matching SHA-256
+[PASS] landing: .sha256 file matches the ZIP
+[PASS] landing: Copy checksum enabled
+[PASS] landing: Play now opens /play/ and the Java engine loads
+[PASS] play: main menu shown first; Continue Game disabled with no game in progress
+[PASS] play: New Game opens the setup card (Play against the computer preselected)
+[PASS] play: Back on the setup card returns to the main menu
+[PASS] browser 3-1: 167 pips each
+[PASS] browser 3-1: tap point 8 selects it
+[PASS] browser 3-1: points 5 and 7 offered
+[PASS] browser 3-1: 8 -> 5, pips 164
+[PASS] browser 3-1: Confirm disabled with a die left
+[PASS] browser 3-1: 6 -> 5, pips 163, point 5 protected
+[PASS] browser 3-1: Confirm hands over to Black
+[PASS] browser undo: two Undos restore the opening, Undo disabled
+[PASS] browser double-click on destination applies the move once
+[PASS] browser Hint suggests a move
+[PASS] browser keyboard: R key rolls (phase 2)
+[PASS] menu bar: Appearance > Cyber Tavla changes board and window theme at once and saves it
+[PASS] menu bar: Larger Text toggles on and off
+[PASS] menu bar keyboard: Down opens Game and focuses New Game; Escape closes it (new-game)
+[PASS] settings: Custom Highlight (RGB) opens the Settings page on the Highlights tab ("Back to game")
+[PASS] browser RGB: slider changes the preview live and enables Apply (RGB 10, 175, 103)
+[PASS] browser RGB: Reset returns to the theme default (nothing left to apply)
+[PASS] settings: Escape with unapplied changes asks Apply / Discard / Stay
+[PASS] settings: Stay keeps the page and the draft
+[PASS] settings: Discard returns to the same game with the theme unchanged
+[PASS] settings: Apply makes Ottoman Heritage the board and window theme and saves it
+[PASS] settings: Restore Defaults + Apply returns to Royal Walnut
+[PASS] Help > Learn to Play opens the page with the 3-1 diagram and 12 sections
+[PASS] Help > About Us shows version 1.1.0 (web)
+[PASS] Back from Learn and About returns to the same game
+[PASS] main menu during a game: Continue Game enabled
+[PASS] Continue Game returns to the same game
+[PASS] Game > Restart asks first
+[PASS] Restart > Cancel keeps the game
+[PASS] Restart > Restart starts again from the opening position
+[PASS] browser refresh: returns to the main menu (game not saved), theme setting kept
+[PASS] browser: playing Black, the computer (White, "Computer / White · Medium AI") plays the demo 3-1 itself and the person may roll
+[PASS] browser: playing Black, the offered moves are Black checkers
+[PASS] Settings pressed during the computer's turn opens right after the computer finishes (ok)
+[PASS] browser full game vs Easy (296 canvas taps): Ayse wins - single game (1 point).; board still inside the window after the whole history: true
+[PASS] browser full game vs Medium (56 canvas taps): Computer wins - gammon (2 points).; board still inside the window after the whole history: true
+[PASS] browser full game vs Hard (108 canvas taps): Computer wins - backgammon (3 points).; board still inside the window after the whole history: true
+[PASS] browser full game local two-player (446 canvas taps): Emre wins - gammon (2 points).; board still inside the window after the whole history: true
+[PASS] browser full game vs Medium, person plays Black (176 canvas taps): Computer wins - single game (1 point).; board still inside the window after the whole history: true
+[PASS] browser Rematch starts a fresh game
+[PASS] desktop browser: no page errors ()
+[PASS] desktop 960x650: board playable; cards, board, buttons, history and status all inside the window (all visible)
+[PASS] desktop 1920x1080: board playable; cards, board, buttons, history and status all inside the window (all visible)
+[PASS] emulated iPhone 13 (portrait): touch tap selects 8, one tap moves to 5 exactly once, no horizontal scroll (board 374px wide)
+[PASS] emulated iPhone 13 rotated to landscape: board resized to 441px, taps still hit point 6, board and turn buttons on the first screen (all visible)
+[PASS] emulated iPhone 13: no page errors
+[PASS] emulated Pixel 7 (portrait): touch tap selects 8, one tap moves to 5 exactly once, no horizontal scroll (board 396px wide)
+[PASS] emulated Pixel 7 rotated to landscape: board resized to 575px, taps still hit point 6, board and turn buttons on the first screen (all visible)
+[PASS] emulated Pixel 7: no page errors
+[PASS] emulated iPhone 13 landscape (landscape): touch tap selects 8, one tap moves to 5 exactly once, no horizontal scroll (board 501px wide); board and turn buttons on the first screen (all visible)
+[PASS] emulated iPhone 13 landscape: no page errors
+[PASS] zoom approximation (1280x800 at 200%: 640x400 CSS px, DPR 2): board still playable, board and turn buttons on the first screen (all visible)
+Browser tests: 61 checks, 0 failures
+exit=0

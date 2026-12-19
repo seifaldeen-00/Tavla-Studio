@@ -1,0 +1,1227 @@
+[PASS] opening: 2 White on 24
+[PASS] opening: 5 White on 13
+[PASS] opening: 3 White on 8
+[PASS] opening: 5 White on 6
+[PASS] opening: 15 checker invariant
+[PASS] opening: White 167 pips
+[PASS] opening: Black 167 pips
+[PASS] 3-1 offers 8 -> 5
+[PASS] 3-1 offers 6 -> 5
+[PASS] 8 -> 5 applies
+[PASS] White pip count falls 167 to 164
+[PASS] 6 -> 5 applies
+[PASS] point 5 contains 2 White checkers
+[PASS] White pip count falls 164 to 163
+[PASS] independent snapshot restores 167 pips
+[PASS] snapshot restores both dice as unused
+[PASS] exact bearing off is valid
+[PASS] last checker bears off
+[PASS] bearing off all 15 records White win
+[PASS] fully blocked bar entry produces no move
+[PASS] computer receives complete turn candidates
+[PASS] strategic computer chooses a non-empty turn
+[PASS] computer strategy leaves live board unchanged
+[PASS] Black 3-1 offers point 17 to 20
+[PASS] Black 3-1 offers point 17 to 18
+[PASS] Black opening pip count remains 167 before moves
+[PASS] hit move on a lone Black blot validates
+[PASS] hit move applies
+[PASS] hit sends Black blot from point 5 to bar
+[PASS] blocked bar entry forces a pass
+[PASS] double 2 produces complete turn candidates
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] double-turn sequence never exceeds four moves
+[PASS] generated double sequence reapplies legally
+[PASS] turn generation leaves opening position valid
+[PASS] higher die remains a mandatory playable option
+[PASS] lower die is excluded when only the higher die can be used
+[PASS] higher-die setup preserves 15-piece invariant
+[PASS] ordinary win scores one point
+[PASS] gammon scores two points
+[PASS] backgammon scores three points
+[PASS] geometry: every checker centre of all 24 points, bar and both trays hit-test correctly at 6 sizes 
+[PASS] geometry: points 4 and 5 are adjacent columns one point-width apart
+[PASS] geometry: bar separates point 6 from point 7
+[PASS] regression: clicking point 24 selects point 24, not the bar (old hitTest returned 24 for the bar)
+[PASS] regression: bar code differs from every point number
+[PASS] regression: Black checkers only in Black's own home = gammon (old code scored backgammon)
+[PASS] Black checker left in White's home board = backgammon
+[PASS] mirror: White only in White's home when Black wins = gammon
+[PASS] mirror: White checker in Black's home = backgammon
+[PASS] mirror: White checker on the bar = backgammon
+[PASS] loser has borne off = single game
+[PASS] regression: a board move is invalid while the player has a checker on the bar
+[PASS] bar priority: every legal move enters from the bar
+[PASS] bar position keeps 15 checkers per side
+[PASS] max-dice setup: point 5 -> 3 is a single-step candidate
+[PASS] regression: only 14 -> 12 is legal because every other first move wastes the 6
+[PASS] bearing off the last checker with one die is offered (game ends)
+[PASS] playing the 1 first is still offered
+[PASS] 3-1: 15 checkers per side at start
+[PASS] 3-1: 167 pips per side at start
+[PASS] 3-1: point 8 offers exactly points 5 and 7
+[PASS] 3-1: play 8 -> 5
+[PASS] 3-1: pips 167 -> 164
+[PASS] 3-1: Confirm disabled while the 1 is unused
+[PASS] 3-1: play 6 -> 5
+[PASS] 3-1: pips 164 -> 163
+[PASS] 3-1: point 5 holds 2 White checkers (protected)
+[PASS] 3-1: Confirm accepted after both dice
+[PASS] 3-1: turn passes to Black, waiting for a roll, dice cleared
+[PASS] 3-1: history records the demo and both moves
+[PASS] undo run: undo 6 -> 5
+[PASS] undo run: back to 164 pips, point 6 has 5 again
+[PASS] undo run: undo 8 -> 5
+[PASS] undo run: opening board, 167 pips and both dice unused
+[PASS] undo run: nothing more to undo
+[PASS] undo run: dice unchanged by undo
+[PASS] demo: the next roll comes from the normal dice, not 3-1
+[PASS] demo: a normal new game starts with an opening roll and no dice
+[PASS] demo: rematch never reuses the scripted roll
+[PASS] opening: two ties rerolled, then White 3 / Black 5 -> Black starts with 5-3
+[PASS] opening: both ties recorded in history
+[PASS] opening: White 5 / Black 3 -> White starts with 5-3
+[PASS] opening: when the computer wins the opening roll it moves first
+[PASS] opening: person cannot confirm or undo the computer's turn
+[PASS] dice order 2-1: both dice usable
+[PASS] dice order: a later 1-2 roll is kept in the order rolled
+[PASS] partial double: double 6 with only one playable 6 gives a 1-move turn
+[PASS] partial double: 13 -> 7 is the only legal move
+[PASS] partial double: after it no move remains although three 6s are unused
+[PASS] forced pass: Black on the bar against a closed board has no move
+[PASS] forced pass: Confirm passes the turn
+[PASS] forced pass: White to move and the pass is in the history
+[PASS] black 3-1: Black won the opening 1 vs 3
+[PASS] black 3-1: 17 -> 20 and 19 -> 20
+[PASS] black 3-1: 167 -> 163 pips and point 20 protected
+[PASS] black bear-off: 21 off with a 5 (higher die), 24 off with a 1
+[PASS] black bear-off: a 5 cannot bear off from 24 while 21 is occupied
+[PASS] black higher die: blocked 1 is not offered, 14 -> 17 with the 3 is
+[PASS] black hit: White blot on 14 goes to the bar
+[PASS] black hit: 15 checkers per side
+[PASS] white after being hit must enter from the bar first
+[PASS] hint: suggested move is legal
+[PASS] hint: 3-1 hint makes point 5 (8/5 or 6/5)
+[PASS] AI MediumComputer takes the winning bear-off
+[PASS] AI HardComputer takes the winning bear-off
+[PASS] AI StrategicComputer takes the winning bear-off
+[PASS] Medium AI answers the opening 3-1 by making point 5
+[PASS] Medium score for 8/5 6/5 = 4 pips + 10 point + 8 pair = 22
+[PASS] regression: Hard AI hits the lone blot when it is free to do so
+[PASS] Hard risk: opening position has no White blots at risk
+[PASS] Hard risk: a blot within reach of Black has positive risk (39 per 100 rolls)
+[PASS] guards: Confirm and Undo disabled before rolling
+[PASS] guards: Confirm disabled while moves remain
+[PASS] guards: a move of the opponent's checker is rejected
+[PASS] guards: a wrong distance is rejected
+[PASS] guards: rolling twice in a turn changes nothing
+[PASS] person as Black: the computer plays White
+[PASS] person as Black: a blank White name becomes "Computer"
+[PASS] person as Black: the person's name is kept
+[PASS] person as Black + demo: the computer (White) owns the fixed 3-1 and the person cannot roll
+[PASS] person as Black: no hint during the computer's turn
+[PASS] person as Black: the computer plays and confirms its 3-1
+[PASS] person as Black: after the computer's turn the person rolls
+[PASS] person as Black: the person gets Black's legal moves
+[PASS] person as Black: rematch keeps the colours, normal dice
+[PASS] local game ignores the colour choice
+[PASS] simulated full game vs Easy AI seed 1: OK winner=P 2pt turns=78 aiTurns=39
+[PASS] simulated full game vs Easy AI seed 2: OK winner=P 1pt turns=58 aiTurns=29
+[PASS] simulated full game vs Easy AI seed 3: OK winner=P 1pt turns=118 aiTurns=59
+[PASS] simulated full game vs Easy AI seed 4: OK winner=P 1pt turns=158 aiTurns=79
+[PASS] simulated full game vs Easy AI seed 5: OK winner=Q 1pt turns=158 aiTurns=79
+[PASS] simulated full game vs Easy AI seed 6: OK winner=Q 1pt turns=114 aiTurns=57
+[PASS] simulated full game vs Medium AI seed 1: OK winner=Q 3pt turns=56 aiTurns=28
+[PASS] simulated full game vs Medium AI seed 2: OK winner=Q 3pt turns=61 aiTurns=31
+[PASS] simulated full game vs Medium AI seed 3: OK winner=Q 3pt turns=67 aiTurns=34
+[PASS] simulated full game vs Medium AI seed 4: OK winner=Q 3pt turns=50 aiTurns=25
+[PASS] simulated full game vs Medium AI seed 5: OK winner=Q 2pt turns=74 aiTurns=37
+[PASS] simulated full game vs Medium AI seed 6: OK winner=Q 2pt turns=50 aiTurns=25
+[PASS] simulated full game vs Hard AI seed 1: OK winner=Q 2pt turns=58 aiTurns=29
+[PASS] simulated full game vs Hard AI seed 2: OK winner=Q 3pt turns=57 aiTurns=29
+[PASS] simulated full game vs Hard AI seed 3: OK winner=Q 2pt turns=58 aiTurns=29
+[PASS] simulated full game vs Hard AI seed 4: OK winner=Q 1pt turns=46 aiTurns=23
+[PASS] simulated full game vs Hard AI seed 5: OK winner=Q 2pt turns=54 aiTurns=27
+[PASS] simulated full game vs Hard AI seed 6: OK winner=Q 2pt turns=52 aiTurns=26
+[PASS] simulated local two-player game seed 1: OK winner=P 2pt turns=65 aiTurns=0
+[PASS] simulated local two-player game seed 2: OK winner=Q 3pt turns=101 aiTurns=0
+[PASS] simulated local two-player game seed 3: OK winner=Q 2pt turns=51 aiTurns=0
+[PASS] simulated local two-player game seed 4: OK winner=Q 1pt turns=136 aiTurns=0
+[PASS] simulated full game, person plays Black vs Easy AI (computer White): OK winner=P 2pt turns=197 aiTurns=99
+[PASS] simulated full game, person plays Black vs Medium AI (computer White): OK winner=P 3pt turns=44 aiTurns=22
+[PASS] simulated full game, person plays Black vs Hard AI (computer White): OK winner=P 2pt turns=56 aiTurns=28
+[PASS] 25 complete automated games were played
+Java tests: 1226 checks, 0 failures

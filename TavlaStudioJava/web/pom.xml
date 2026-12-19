@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Browser build of Tavla Studio. Maven is used ONLY in this folder.
+  It compiles the shared, Swing-free classes from ../src (rules, state, AI,
+  match controller, geometry, palette) plus the browser adapter in
+  src/main/java to JavaScript with TeaVM. The desktop game never needs Maven.
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>studio.tavla</groupId>
+  <artifactId>tavla-web</artifactId>
+  <version>1.1.0</version>
+  <packaging>jar</packaging>
+
+  <properties>
+    <teavm.version>0.17.1</teavm.version>
+    <maven.compiler.release>17</maven.compiler.release>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+  </properties>
+
+  <dependencies>
+    <dependency>
+      <groupId>org.teavm</groupId>
+      <artifactId>teavm-classlib</artifactId>
+      <version>${teavm.version}</version>
+      <scope>provided</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.teavm</groupId>
+      <artifactId>teavm-jso-apis</artifactId>
+      <version>${teavm.version}</version>
+      <scope>provided</scope>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.codehaus.mojo</groupId>
+        <artifactId>build-helper-maven-plugin</artifactId>
+        <version>3.6.0</version>
+        <executions>
+          <execution>
+            <id>shared-core</id>
+            <phase>generate-sources</phase>
+            <goals><goal>add-source</goal></goals>
+            <configuration>
+              <sources><source>../src</source></sources>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <version>3.13.0</version>
+        <configuration>
+          <!-- Desktop-only classes (Swing/AWT/files) and test mains are not compiled for the browser. -->
+          <excludes>
+            <exclude>GameFrame.java</exclude>
+            <exclude>BoardPanel.java</exclude>
+            <exclude>Theme.java</exclude>
+            <exclude>Settings.java</exclude>
+            <exclude>TavlaStudio.java</exclude>
+            <exclude>GameTests.java</exclude>
+            <exclude>V6Tests.java</exclude>
+            <exclude>Ui.java</exclude>
+            <exclude>MainMenuPanel.java</exclude>
+            <exclude>SettingsPage.java</exclude>
+            <exclude>InfoPages.java</exclude>
+            <exclude>PlayerCard.java</exclude>
+            <exclude>DiceView.java</exclude>
+            <exclude>StatusStrip.java</exclude>
+            <exclude>BoardPreview.java</exclude>
+          </excludes>
+        </configuration>
+      </plugin>
+      <plugin>
+        <groupId>org.teavm</groupId>
+        <artifactId>teavm-maven-plugin</artifactId>
+        <version>${teavm.version}</version>
+        <executions>
+          <execution>
+            <id>web-client</id>
+            <phase>process-classes</phase>
+            <goals><goal>compile</goal></goals>
+            <configuration>
+              <mainClass>WebMain</mainClass>
+              <targetDirectory>${project.build.directory}/site/play</targetDirectory>
+              <targetFileName>tavla.js</targetFileName>
+              <minifying>true</minifying>
+              <optimizationLevel>ADVANCED</optimizationLevel>
+              <debugInformationGenerated>false</debugInformationGenerated>
+              <sourceMapsGenerated>false</sourceMapsGenerated>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
+</project>

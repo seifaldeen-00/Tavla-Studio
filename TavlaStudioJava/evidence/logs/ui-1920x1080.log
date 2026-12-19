@@ -1,0 +1,41 @@
+Screen 1920x1080
+[PASS] setup screen shows the demo option and Start game
+[PASS] mouse: ticking the demo box and clicking Start gives White a 3-1
+[PASS] setup screen offers "You play as" White/Black (as in the C game)
+[PASS] mouse: choosing Black makes the computer White (named Computer)
+[PASS] mouse: the computer played the demo 3-1 by itself (White pips 163) and the person (Black) may roll
+[PASS] UI 3-1: 15 checkers and 167 pips per side
+[PASS] UI 3-1: mouse click on point 8 selects it
+[PASS] UI 3-1: two highlighted destinations (5 and 7)
+[PASS] UI 3-1: mouse move 8 -> 5, pips 164
+[PASS] UI 3-1: Confirm disabled while a die remains
+[PASS] UI 3-1: mouse move 6 -> 5, pips 163, point 5 protected
+[PASS] UI 3-1: Confirm enabled after both dice
+[PASS] UI 3-1: Confirm hands the turn to Black, Roll enabled
+[PASS] UI 3-1: Black rolls with the mouse (normal dice)
+[PASS] UI undo: both moves played
+[PASS] UI undo: first Undo -> 164
+[PASS] UI undo: second Undo -> opening board, 167 pips, both dice unused
+[PASS] UI undo: Undo disabled when nothing is left
+[PASS] UI double-click on the destination applies the move once
+[PASS] UI theme switch during an animated move: move applied exactly once [animating=true pips=164 p5=1]
+[PASS] UI buttons before the opening roll: only Roll enabled
+[PASS] UI Hint suggests making point 5 and selects the checker
+[PASS] UI 1280x720: mouse hits points 6, 8, 5 and 24; all 24 drawn centres (incl. 4, 5) map back on the live panel
+[PASS] UI 1920x1080: mouse hits points 6, 8, 5 and 24; all 24 drawn centres (incl. 4, 5) map back on the live panel
+[PASS] UI 1000x680: mouse hits points 6, 8, 5 and 24; all 24 drawn centres (incl. 4, 5) map back on the live panel
+[PASS] UI restart while the computer is moving: no stale computer move lands on the new board [aiTurn=true opening=true openingRoll=true phase=1]
+[PASS] RGB editor: moving the red slider previews immediately (Cancel round)
+[PASS] RGB editor: Cancel restores the previous colour (old code kept the preview)
+[PASS] RGB editor: moving the red slider previews immediately (Apply round)
+[PASS] RGB editor: Apply keeps the new colour
+[PASS] RGB editor: moving the red slider previews immediately (Reset to theme default round)
+[PASS] RGB editor: Reset returns to the Royal Walnut default (old code did not)
+[PASS] Learn to Play dialog opens
+[PASS] UI full game vs Easy (seed 11, 142 board clicks): Ayse wins - backgammon (3 points)
+[PASS] UI full game vs Medium (Strategic) (seed 21, 92 board clicks): Computer wins - backgammon (3 points)
+[PASS] UI full game vs Hard (Risk-aware) (seed 31, 122 board clicks): Computer wins - backgammon (3 points)
+[PASS] UI full game local two-player (seed 41, 494 board clicks): Emre wins - gammon (2 points)
+[PASS] UI full game vs Medium (Strategic), person plays Black (seed 51, 98 board clicks): Computer wins - backgammon (3 points)
+UI tests: 38 checks, 0 failures
+exit=0
