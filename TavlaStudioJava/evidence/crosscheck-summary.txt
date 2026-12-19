@@ -1,0 +1,10 @@
+Differential test: Java engine vs original C engine (src/*.c, unmodified)
+Date: 2026-12-18, Linux container, gcc 13.3.0 / OpenJDK 21.0.13 (javac --release 17)
+Positions: 3000 real rolled positions from seeded random games (CrossCheck dump 3000 7)
+Compared per position: sorted set of end positions of all legal complete turns,
+end position chosen by Medium, end position chosen by Hard.
+
+Current Java (V6) vs C : 0 differing lines out of 62008  -> identical
+Uploaded pre-V6 Java vs C: legal-turn sets differ 0, Medium differs 1556, Hard differs 1438
+
+Reproduce: see crosscheck/README.md

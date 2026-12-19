@@ -1,0 +1,143 @@
+classDiagram
+    direction LR
+    class TavlaStudio {
+      +main(String[] args)$
+    }
+    class GameFrame {
+      -TavlaMatch match
+      -BoardPanel boardPanel
+      -Settings settings
+      -Timer animationTimer
+      -int generation
+      +startMatch(...)
+      +handleBoardClick(int hit)
+      -animateAndPlay(Move)
+      -playComputerTurn()
+      -stopTimers()
+    }
+    class BoardPanel {
+      #paintComponent(Graphics)
+      mousePressed → hitTest
+    }
+    class Theme {
+      +Color frame, field, accent ...
+      +readableOn(Color)$
+    }
+    class Settings {
+      -Properties values
+      +save()
+    }
+    class SettingsPage {
+      -Draft draft
+      +showTab(int)
+      +requestBack()
+    }
+    class Ui {
+      +useTheme(int)$
+      +ask(...)$ int
+    }
+    class WebMain {
+      browser adapter (TeaVM)
+      canvas + pointer events
+    }
+    class TavlaMatch {
+      -GameState game
+      -GameRules rules
+      -DiceSource dice
+      -ComputerStrategy computer
+      +newGame(...)
+      +roll() String
+      +legalMoves() Move[]
+      +play(Move) boolean
+      +undo() boolean
+      +confirm() boolean
+      +planComputerTurn() Turn
+      +hint() Move
+    }
+    class BoardGeometry {
+      +pointCenterX(int)
+      +checkerY(int,int,int)
+      +hitTest(int x,int y) int
+    }
+    class ThemePalette {
+      +NAMES$
+      +COLORS[5][7][3]$
+    }
+    class GameState {
+      +int[] board
+      +int[] bar
+      +int[] borneOff
+      +int[] dice
+      +int side, phase
+      +GameState(GameState source)
+      +calculatePips(int) int
+      +calculateWinPoints(int) int
+    }
+    class GameRules {
+      +isValidMove(GameState, Move) boolean
+      +applyMove(GameState, Move) boolean
+      +generateLegalMoves(...) int
+      +generateTurns(...) int
+    }
+    class Move {
+      +int origin, destination, die, dieIndex
+      +boolean hit
+    }
+    class Turn {
+      +Move[] moves
+      +int count
+    }
+    class ComputerStrategy {
+      <<interface>>
+      +choose(GameState, Turn[], int) Turn
+    }
+    class EasyComputer
+    class MediumComputer
+    class StrategicComputer {
+      +evaluate(GameState, Turn) Score$
+    }
+    class HardComputer {
+      +estimateRisk(GameState, int) int$
+    }
+    class DiceSource {
+      <<interface>>
+      +nextDie() int
+    }
+    class RandomDice
+
+    TavlaStudio ..> GameFrame : starts
+    GameFrame --|> JFrame
+    BoardPanel --|> JPanel
+    GameFrame *-- BoardPanel
+    GameFrame *-- TavlaMatch
+    GameFrame --> Theme
+    GameFrame --> Settings
+    BoardPanel ..> BoardGeometry
+    SettingsPage --|> JPanel
+    MainMenuPanel --|> JPanel
+    GameFrame *-- MainMenuPanel
+    GameFrame *-- SettingsPage
+    GameFrame *-- PlayerCard
+    GameFrame *-- DiceView
+    GameFrame *-- StatusStrip
+    GameFrame ..> InfoPages : Learn, About
+    SettingsPage *-- BoardPreview
+    GameFrame ..> Ui
+    WebMain *-- TavlaMatch
+    WebMain ..> BoardGeometry
+    WebMain ..> ThemePalette
+    Theme ..> ThemePalette
+    TavlaMatch *-- GameState
+    TavlaMatch *-- GameRules
+    TavlaMatch o-- DiceSource
+    TavlaMatch o-- ComputerStrategy
+    GameRules ..> Move
+    GameRules ..> Turn
+    Turn o-- Move
+    ComputerStrategy <|.. EasyComputer
+    ComputerStrategy <|.. MediumComputer
+    ComputerStrategy <|.. StrategicComputer
+    ComputerStrategy <|.. HardComputer
+    MediumComputer --> StrategicComputer : delegates
+    HardComputer ..> StrategicComputer : uses evaluate
+    DiceSource <|.. RandomDice

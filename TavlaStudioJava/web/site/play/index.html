@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#181310">
+  <meta name="description" content="Play Tavla Studio backgammon in your browser: the Java rules and computer opponents, compiled to JavaScript.">
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <title>Play Tavla Studio</title>
+  <link rel="stylesheet" href="./play.css">
+</head>
+<body class="shell-0">
+  <p id="loading" class="loading" role="status">Loading the Java game engine…</p>
+  <noscript><p class="loading">Tavla Studio needs JavaScript to run in the browser. The Windows download works offline without a browser.</p></noscript>
+  <pre id="selftest" class="selftest" hidden></pre>
+
+  <div id="app" class="app" hidden>
+    <!-- Menu bar: the same menus as the Windows game -->
+    <nav id="menubar" class="menubar" aria-label="Game menus">
+      <div class="menus" role="menubar">
+        <div class="menu">
+          <button id="menu-game" class="menu-title" type="button" role="menuitem" aria-haspopup="true" aria-expanded="false" aria-controls="menu-game-list">Game</button>
+          <div id="menu-game-list" class="menu-list" role="menu" aria-label="Game" hidden>
+            <button id="new-game" type="button" role="menuitem">New Game…</button>
+            <button id="restart" type="button" role="menuitem">Restart</button>
+            <button id="main-menu-item" type="button" role="menuitem">Main Menu</button>
+            <hr>
+            <a id="exit-item" role="menuitem" href="../">Exit to Website</a>
+          </div>
+        </div>
+        <div class="menu">
+          <button id="menu-appearance" class="menu-title" type="button" role="menuitem" aria-haspopup="true" aria-expanded="false" aria-controls="menu-appearance-list">Appearance</button>
+          <div id="menu-appearance-list" class="menu-list" role="menu" aria-label="Appearance" hidden>
+            <button id="appearance-settings" type="button" role="menuitem">Appearance Settings…</button>
+            <hr>
+            <button id="theme-item-0" class="check-item" type="button" role="menuitemradio" aria-checked="true">Royal Walnut (default)</button>
+            <button id="theme-item-1" class="check-item" type="button" role="menuitemradio" aria-checked="false">Midnight Emerald</button>
+            <button id="theme-item-2" class="check-item" type="button" role="menuitemradio" aria-checked="false">Ottoman Heritage</button>
+            <button id="theme-item-3" class="check-item" type="button" role="menuitemradio" aria-checked="false">Cyber Tavla</button>
+            <button id="theme-item-4" class="check-item" type="button" role="menuitemradio" aria-checked="false">Scandinavian Minimal</button>
+            <hr>
+            <button id="rgb-item" type="button" role="menuitem">Custom Highlight (RGB)…</button>
+            <button id="previews-item" type="button" role="menuitem">Theme Previews…</button>
+            <hr>
+            <button id="larger-item" class="check-item" type="button" role="menuitemcheckbox" aria-checked="false">Larger Text</button>
+          </div>
+        </div>
+        <div class="menu">
+          <button id="menu-options" class="menu-title" type="button" role="menuitem" aria-haspopup="true" aria-expanded="false" aria-controls="menu-options-list">Options</button>
+          <div id="menu-options-list" class="menu-list" role="menu" aria-label="Options" hidden>
+            <button id="gameplay-settings" type="button" role="menuitem">Gameplay Settings…</button>
+            <hr>
+            <button id="hints-item" class="check-item" type="button" role="menuitemcheckbox" aria-checked="true">Hint markers</button>
+            <button id="animation-item" class="check-item" type="button" role="menuitemcheckbox" aria-checked="true">Animation</button>
+          </div>
+        </div>
+        <div class="menu">
+          <button id="menu-help" class="menu-title" type="button" role="menuitem" aria-haspopup="true" aria-expanded="false" aria-controls="menu-help-list">Help</button>
+          <div id="menu-help-list" class="menu-list" role="menu" aria-label="Help" hidden>
+            <button id="learn-item" type="button" role="menuitem">Learn to Play</button>
+            <button id="about-item" type="button" role="menuitem">About Us</button>
+          </div>
+        </div>
+      </div>
+      <div class="menubar-links">
+        <a href="../">Website</a>
+        <a href="../#download">Download for Windows</a>
+      </div>
+    </nav>
+
+    <!-- Game screen -->
+    <div id="game-screen" class="game-screen">
+      <aside class="rail rail-left" aria-label="Players">
+        <h2 class="rail-title">Players</h2>
+        <div class="cards">
+          <section id="white-card" class="player-card" aria-live="off">
+            <div class="pc-head"><span class="chip chip-white" aria-hidden="true"></span><div class="pc-names"><b id="white-card-name">White</b><span id="white-card-detail" class="pc-detail">White</span></div></div>
+            <p id="white-card-status" class="pc-status">Waiting</p>
+            <dl class="pc-stats"><dt>Pips</dt><dd id="white-pips">167</dd><dt>On bar</dt><dd id="white-bar">0</dd><dt>Borne off</dt><dd id="white-off">0 / 15</dd></dl>
+          </section>
+          <section id="black-card" class="player-card" aria-live="off">
+            <div class="pc-head"><span class="chip chip-black" aria-hidden="true"></span><div class="pc-names"><b id="black-card-name">Black</b><span id="black-card-detail" class="pc-detail">Black</span></div></div>
+            <p id="black-card-status" class="pc-status">Waiting</p>
+            <dl class="pc-stats"><dt>Pips</dt><dd id="black-pips">167</dd><dt>On bar</dt><dd id="black-bar">0</dd><dt>Borne off</dt><dd id="black-off">0 / 15</dd></dl>
+          </section>
+        </div>
+        <p id="instruction" class="instruction"></p>
+      </aside>
+
+      <main class="center" aria-label="Game board">
+        <div id="board-wrap" class="board-wrap">
+          <canvas id="board" role="img" aria-label="Tavla board" width="900" height="620">Your browser does not support the canvas element.</canvas>
+        </div>
+        <p id="status" class="status-strip" role="status" aria-live="polite">Roll to begin.</p>
+      </main>
+
+      <aside class="rail rail-right" aria-label="Turn controls and move history">
+        <div class="brand"><span class="emblem" aria-hidden="true"></span><span>TAVLA STUDIO</span></div>
+        <h2 id="turn" class="turn-heading">WHITE TO MOVE</h2>
+        <div class="dice-block">
+          <div id="dice-view" class="dice-view" aria-hidden="true"></div>
+          <p id="dice" class="dice-text">No roll yet</p>
+        </div>
+        <div class="actions" role="group" aria-label="Turn controls">
+          <button id="roll" class="gold-button" type="button" title="Shortcut: R"><span><u>R</u>oll</span></button>
+          <button id="undo" class="gold-button" type="button" title="Shortcut: U" disabled><span><u>U</u>ndo</span></button>
+          <button id="confirm" class="gold-button" type="button" title="Shortcut: C" disabled><span><u>C</u>onfirm Turn</span></button>
+          <button id="hint" class="gold-button" type="button" title="Shortcut: H" disabled><span><u>H</u>int</span></button>
+        </div>
+        <h3 class="rail-title" id="history-title">Move history</h3>
+        <div id="history-box" class="history-box" tabindex="0" aria-labelledby="history-title">
+          <ol id="history" class="history"></ol>
+        </div>
+        <div class="rail-nav">
+          <button id="open-settings" class="gold-button" type="button">Settings</button>
+          <button id="open-menu" class="gold-button" type="button">Menu</button>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Settings page -->
+    <section id="settings-page" class="page" hidden aria-labelledby="settings-title">
+      <header class="page-head">
+        <div class="page-title"><span class="emblem big" aria-hidden="true"></span><div><h1 id="settings-title">Settings</h1><p class="page-sub">Changes are previewed here and take effect when you press Apply.</p></div></div>
+        <button id="settings-back" class="gold-button" type="button">Back to game</button>
+      </header>
+      <div class="tabs" role="tablist" aria-label="Settings sections">
+        <button id="tab-0" class="tab" type="button" role="tab" aria-selected="true" aria-controls="panel-0">Appearance</button>
+        <button id="tab-1" class="tab" type="button" role="tab" aria-selected="false" aria-controls="panel-1" tabindex="-1">Highlights</button>
+        <button id="tab-2" class="tab" type="button" role="tab" aria-selected="false" aria-controls="panel-2" tabindex="-1">Gameplay</button>
+        <button id="tab-3" class="tab" type="button" role="tab" aria-selected="false" aria-controls="panel-3" tabindex="-1">Display &amp; Accessibility</button>
+      </div>
+      <div class="page-body">
+        <div id="panel-0" class="panel" role="tabpanel" aria-labelledby="tab-0">
+          <h2>Board theme</h2>
+          <p class="note">Choose a theme to preview it. Apply makes it the board and window theme.</p>
+          <div class="theme-cards">
+            <button id="theme-card-0" class="theme-card" type="button" aria-pressed="false"><canvas id="theme-thumb-0" aria-hidden="true"></canvas><b>Royal Walnut</b><span class="tags" id="theme-tags-0"></span></button>
+            <button id="theme-card-1" class="theme-card" type="button" aria-pressed="false"><canvas id="theme-thumb-1" aria-hidden="true"></canvas><b>Midnight Emerald</b><span class="tags" id="theme-tags-1"></span></button>
+            <button id="theme-card-2" class="theme-card" type="button" aria-pressed="false"><canvas id="theme-thumb-2" aria-hidden="true"></canvas><b>Ottoman Heritage</b><span class="tags" id="theme-tags-2"></span></button>
+            <button id="theme-card-3" class="theme-card" type="button" aria-pressed="false"><canvas id="theme-thumb-3" aria-hidden="true"></canvas><b>Cyber Tavla</b><span class="tags" id="theme-tags-3"></span></button>
+            <button id="theme-card-4" class="theme-card" type="button" aria-pressed="false"><canvas id="theme-thumb-4" aria-hidden="true"></canvas><b>Scandinavian Minimal</b><span class="tags" id="theme-tags-4"></span></button>
+          </div>
+          <h2 id="preview-title">Preview: Royal Walnut</h2>
+          <p class="note">A sample position: the checker on point 8 is selected and points 5 and 7 are legal for a 3-1.</p>
+          <div class="preview-row">
+            <div class="preview-board"><canvas id="preview-board" role="img" aria-label="Board preview"></canvas></div>
+            <div id="preview-sample" class="preview-sample shell-0" title="Sample only">
+              <section class="player-card active">
+                <div class="pc-head"><span class="chip chip-white" aria-hidden="true"></span><div class="pc-names"><b>Ayse</b><span class="pc-detail">White</span></div></div>
+                <p class="pc-status">Your turn</p>
+                <dl class="pc-stats"><dt>Pips</dt><dd>167</dd><dt>On bar</dt><dd>0</dd><dt>Borne off</dt><dd>0 / 15</dd></dl>
+              </section>
+              <div class="sample-buttons"><span class="gold-button primary">Roll</span><span class="gold-button">Undo</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="panel-1" class="panel" role="tabpanel" aria-labelledby="tab-1" hidden>
+          <h2 id="highlight-title">Highlight colour for Royal Walnut</h2>
+          <p class="note">Used for the selected checker, legal destinations and hint rings on the board.</p>
+          <div class="rgb-row">
+            <div class="sliders">
+              <label class="slider red"><span>Red</span><input id="rgb-r" type="range" min="0" max="255" aria-label="Red (0 to 255)"><output id="rgb-r-value">0</output></label>
+              <label class="slider green"><span>Green</span><input id="rgb-g" type="range" min="0" max="255" aria-label="Green (0 to 255)"><output id="rgb-g-value">0</output></label>
+              <label class="slider blue"><span>Blue</span><input id="rgb-b" type="range" min="0" max="255" aria-label="Blue (0 to 255)"><output id="rgb-b-value">0</output></label>
+            </div>
+            <div class="swatch-box"><span id="rgb-swatch" class="swatch" aria-hidden="true"></span><b id="rgb-hex">#000000</b><span id="rgb-kind">Theme colour</span></div>
+          </div>
+          <p id="rgb-value" class="sr-only" aria-live="polite"></p>
+          <button id="rgb-reset" class="gold-button" type="button">Reset to Theme Color</button>
+          <h2>Example</h2>
+          <p class="note">Selection ring on point 8; destination markers on points 5 and 7.</p>
+          <div class="preview-board narrow"><canvas id="highlight-board" role="img" aria-label="Highlight example"></canvas></div>
+        </div>
+
+        <div id="panel-2" class="panel" role="tabpanel" aria-labelledby="tab-2" hidden>
+          <h2>Gameplay</h2>
+          <label class="option"><input id="hints" type="checkbox"><span><b>Hint markers</b><small>Rings the checkers you can move and marks the legal destinations of the selected checker while you play.</small></span></label>
+          <label class="option"><input id="animation" type="checkbox"><span><b>Animation</b><small>Slides each checker to its new point. Turn it off for instant moves.</small></span></label>
+          <p class="note">Player mode, side, computer difficulty and the classroom 3-1 demonstration are chosen under New Game, so a running match is never changed from here.</p>
+        </div>
+
+        <div id="panel-3" class="panel" role="tabpanel" aria-labelledby="tab-3" hidden>
+          <h2>Display &amp; Accessibility</h2>
+          <label class="option"><input id="larger" type="checkbox"><span><b>Larger Text</b><small>Enlarges the text of the player cards, buttons, move history, status line and the Settings, Learn and About pages.</small></span></label>
+          <h2>Live example</h2>
+          <div id="larger-sample" class="larger-sample" title="Sample only">
+            <section class="player-card">
+              <div class="pc-head"><span class="chip chip-black" aria-hidden="true"></span><div class="pc-names"><b>Computer</b><span class="pc-detail">Black · Medium</span></div></div>
+              <p class="pc-status">Waiting</p>
+              <dl class="pc-stats"><dt>Pips</dt><dd>158</dd><dt>On bar</dt><dd>1</dd><dt>Borne off</dt><dd>3 / 15</dd></dl>
+            </section>
+            <div class="sample-side"><span class="gold-button">Confirm Turn</span><p class="rail-title">Move history sample</p><p class="sample-history">Ayse 8 -&gt; 5 (3)<br>Ayse 6 -&gt; 5 (1)</p></div>
+          </div>
+        </div>
+      </div>
+      <footer class="page-foot">
+        <p id="settings-message" class="settings-message" role="status" aria-live="polite"></p>
+        <div class="foot-buttons">
+          <button id="settings-defaults" class="gold-button" type="button">Restore Defaults</button>
+          <button id="settings-cancel" class="gold-button" type="button">Cancel</button>
+          <button id="settings-apply" class="gold-button" type="button" disabled>Apply</button>
+        </div>
+      </footer>
+    </section>
+
+    <!-- Learn to Play page -->
+    <section id="learn-page" class="page" hidden aria-labelledby="learn-title">
+      <header class="page-head">
+        <div class="page-title"><span class="emblem big" aria-hidden="true"></span><div><h1 id="learn-title">Learn to Play</h1><p class="page-sub">Goal: move all 15 of your checkers into your home board, then be the first to bear them all off.</p></div></div>
+        <button id="learn-back" class="gold-button" type="button">Back to game</button>
+      </header>
+      <div class="page-body">
+        <div class="learn-example">
+          <div class="preview-board learn"><canvas id="learn-board" role="img" aria-label="The 3-1 opening: 8 to 5 with the 3 and 6 to 5 with the 1"></canvas></div>
+          <div><h2 class="gold">Example: the 3-1 opening</h2>
+            <p>White rolled 3 and 1. A strong opening plays 8 -&gt; 5 with the 3 and 6 -&gt; 5 with the 1. Two checkers on point 5 make a safe point in White's home board.</p>
+            <p>This is the position of the classroom demonstration under New Game.</p></div>
+        </div>
+        <ol class="learn-list">
+          <li><h3>Direction</h3><p>White moves from point 24 toward point 1; its home board is points 1-6 (bottom right). Black moves from point 1 toward point 24; its home board is points 19-24 (top right).</p></li>
+          <li><h3>Opening roll</h3><p>Press Opening Roll. Each player rolls one die and the higher die starts, playing both numbers. If the two dice are equal they are rolled again.</p></li>
+          <li><h3>Using both dice</h3><p>Each die is one separate move. Tap or click one of your checkers, then a highlighted point. You must use as many dice as possible; if only one die can be used, it must be the higher one when possible.</p></li>
+          <li><h3>Doubles</h3><p>A double (for example 4-4) gives four moves of that number.</p></li>
+          <li><h3>Legal destinations</h3><p>After you select a checker its legal destinations are highlighted. With Hint markers on, the checkers that can move are ringed before you choose.</p></li>
+          <li><h3>Protection</h3><p>You cannot land on a point holding two or more opposing checkers. Two or more of your own checkers on a point make it safe.</p></li>
+          <li><h3>Hitting and the bar</h3><p>Landing on a single opposing checker (a blot) hits it: it goes to the bar. A checker on the bar must re-enter before any other move.</p></li>
+          <li><h3>Bearing off</h3><p>When all your checkers are in your home board you may bear them off: select a checker, then tap or click your tray at the right side of the board.</p></li>
+          <li><h3>Passing</h3><p>If no move is possible, press Confirm Turn to pass.</p></li>
+          <li><h3>Undo and Confirm</h3><p>Undo takes back moves of the current turn. When no move is left, press Confirm Turn to end it.</p></li>
+          <li><h3>Scoring</h3><p>Single game 1 point; gammon (the loser bore off none) 2 points; backgammon (the loser bore off none and still has a checker on the bar or in the winner's home board) 3 points.</p></li>
+          <li><h3>Help while playing</h3><p>Hint suggests the Strategic opponent's choice; tap or click the ringed point to play it. Hint markers and Animation are in Settings &gt; Gameplay. Keys: R roll, U undo, C confirm, H hint.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- About page -->
+    <section id="about-page" class="page" hidden aria-labelledby="about-title">
+      <header class="page-head">
+        <div class="page-title"><span class="emblem big" aria-hidden="true"></span><div><h1 id="about-title">About Us</h1></div></div>
+        <button id="about-back" class="gold-button" type="button">Back to game</button>
+      </header>
+      <div class="page-body">
+        <div class="about-card">
+          <div class="wordmark"><span class="emblem huge" aria-hidden="true"></span><span>TAVLA STUDIO</span></div>
+          <p class="tagline">Play. Learn. Analyze.</p>
+          <p>Tavla Studio is a backgammon (tavla) game for playing and learning. Play a friend on the same device or one of three computer opponents, with highlighted legal moves, hints, move history and five board themes.</p>
+          <dl class="about-facts">
+            <dt>Version</dt><dd>1.1.0 (web)</dd>
+            <dt>Built with</dt><dd>Java, compiled to JavaScript with TeaVM</dd>
+            <dt>Running on</dt><dd>This browser; nothing is sent to a server</dd>
+            <dt>Course</dt><dd>Java Visual Programming</dd>
+            <dt>Rules and AI</dt><dd>Follow the team's original C game engine</dd>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main menu -->
+    <div id="menu-overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="menu-heading" hidden>
+      <div class="card menu-card">
+        <div class="card-head"><div class="wordmark"><span class="emblem huge" aria-hidden="true"></span><span id="menu-heading">TAVLA STUDIO</span></div>
+          <p class="card-sub">Interactive Backgammon Simulator</p><p class="tagline">Play. Learn. Analyze.</p></div>
+        <div class="menu-buttons">
+          <button id="mm-new" class="menu-button" type="button">New Game</button>
+          <button id="mm-continue" class="menu-button" type="button" disabled title="No game in progress to continue.">Continue Game</button>
+          <button id="mm-learn" class="menu-button" type="button">Learn to Play</button>
+          <button class="menu-button" type="button" disabled>Challenges (coming later)</button>
+          <button class="menu-button" type="button" disabled>Statistics (coming later)</button>
+          <button id="mm-settings" class="menu-button" type="button">Settings</button>
+          <button id="mm-about" class="menu-button" type="button">About Us</button>
+          <a id="mm-exit" class="menu-button" href="../">Exit to Website</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- New game -->
+    <div id="setup" class="overlay" role="dialog" aria-modal="true" aria-labelledby="setup-title" hidden>
+      <form id="setup-form" class="card setup-card">
+        <div class="card-head"><div class="wordmark"><span class="emblem huge" aria-hidden="true"></span><span>TAVLA STUDIO</span></div><h2 id="setup-title" class="tagline">New Game</h2></div>
+        <div class="setup-grid">
+          <label for="white-name">White player name</label><input id="white-name" type="text" maxlength="20" placeholder="White" autocomplete="off">
+          <label for="black-name">Black player name</label><input id="black-name" type="text" maxlength="20" placeholder="Black" autocomplete="off">
+          <span id="mode-label">Game mode</span>
+          <div class="choice-row" role="radiogroup" aria-labelledby="mode-label">
+            <label class="choice"><input id="mode-local" name="mode" type="radio"> Local two-player</label>
+            <label class="choice"><input id="mode-ai" name="mode" type="radio" checked> Play against the computer</label>
+          </div>
+          <span id="side-label">You play as</span>
+          <div class="choice-row" id="side-choice" role="radiogroup" aria-labelledby="side-label">
+            <label class="choice"><input id="human-white" name="human-side" type="radio" checked> White</label>
+            <label class="choice"><input id="human-black" name="human-side" type="radio"> Black</label>
+          </div>
+          <label for="difficulty">Computer difficulty</label>
+          <select id="difficulty">
+            <option>Easy</option>
+            <option selected>Medium (Strategic)</option>
+            <option>Hard (Risk-aware)</option>
+          </select>
+        </div>
+        <label class="choice demo"><input id="demo" type="checkbox"> Classroom demo: White starts with 3-1</label>
+        <p class="demo-note">(only the first roll is fixed)</p>
+        <div class="card-buttons">
+          <button id="setup-back" class="menu-button" type="button">Back</button>
+          <button id="start" class="menu-button primary" type="submit">Start Game</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Result -->
+    <div id="result" class="overlay dim-light" role="dialog" aria-modal="true" aria-labelledby="result-text" hidden>
+      <div class="ask-box">
+        <h2 id="result-text">Result</h2>
+        <p id="result-detail"></p>
+        <div class="ask-buttons">
+          <button id="rematch" class="gold-button primary" type="button">Rematch</button>
+          <button id="result-menu" class="gold-button" type="button">Main Menu</button>
+          <button id="result-close" class="gold-button" type="button">Close</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Questions (restart, unsaved settings) -->
+    <div id="ask" class="overlay dim-light" role="alertdialog" aria-modal="true" aria-labelledby="ask-title" aria-describedby="ask-text" hidden>
+      <div class="ask-box">
+        <h2 id="ask-title">Question</h2>
+        <p id="ask-text"></p>
+        <div class="ask-buttons">
+          <button id="ask-0" class="gold-button primary" type="button">OK</button>
+          <button id="ask-1" class="gold-button" type="button">Cancel</button>
+          <button id="ask-2" class="gold-button" type="button" hidden>Stay</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="./tavla.js"></script>
+  <script>
+    (function () {
+      try {
+        main([]);
+      } catch (error) {
+        var l = document.getElementById("loading");
+        l.hidden = false;
+        l.textContent = "The game could not start in this browser: " + error;
+        throw error;
+      }
+    }());
+  </script>
+</body>
+</html>

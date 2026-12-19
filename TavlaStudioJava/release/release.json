@@ -1,0 +1,8 @@
+{
+  "version": "1.1.0",
+  "filename": "TavlaStudio-Windows-1.1.0.zip",
+  "sizeBytes": 49138505,
+  "sha256": "4e03fa1a98895819b064b34006d8b24f5f58afaf3edfce95783e90ef2027bc6b",
+  "checksumFile": "TavlaStudio-Windows-1.1.0.zip.sha256",
+  "note": "Repacked on Linux from the jpackage 1.0.0 image (Java 17.0.21.1 runtime) with the redesigned 1.1.0 game JAR. Not yet launched on Windows."
+}
